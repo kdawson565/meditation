@@ -21,6 +21,13 @@ export function useAiOutput(id: string | null) {
 export function useAiOutputs(kind: "bearing" | "ask" | "season") {
   return useLiveQuery(async () => (await db.aiOutputs.where("kind").equals(kind).toArray()).filter((o) => !o.deletedAt).sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)), [kind]);
 }
+export function useNights() {
+  return useLiveQuery(() => db.nights.orderBy("localDate").toArray(), []);
+}
+/** Loops written on a given night, in order, without deleted ones. */
+export function useLoops(localDate: string) {
+  return useLiveQuery(async () => (await db.loops.where("localDate").equals(localDate).toArray()).filter((l) => !l.deletedAt).sort((a, b) => a.position - b.position), [localDate]);
+}
 export function useValues() {
   return useLiveQuery(() => db.values.orderBy("position").toArray(), []);
 }

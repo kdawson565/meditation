@@ -1,7 +1,7 @@
 import { db, now } from "./db";
 import { addDays, addMonths, parseDate, todayStr, uid } from "./dates";
 import { emptyEnough } from "./store";
-import type { Audit, Checkin, Entry, LedgerItem, PracticeId, Reflection, Thank, Value } from "./types";
+import type { Audit, Checkin, Entry, LedgerItem, Loop, Night, PracticeId, Reflection, Thank, Value } from "./types";
 import { PRACTICES } from "./practices";
 
 // Deterministic pseudo-random so the sample map looks the same each time.
@@ -68,6 +68,27 @@ const VALUE_SAMPLES: Sample[] = [
 ];
 
 const TAG_VALUE: Record<string, string> = { family: "Family", home: "Family", work: "Craft", craft: "Craft", people: "Integrity", luck: "Presence", health: "Growth", body: "Growth", money: "Growth" };
+
+const NIGHT_WINS = [
+  "Shipped the pricing page", "Said no to the extra meeting", "Ran before work", "Cleared the inbox to zero",
+  "Finished the hiring plan", "Called Mom back", "Fixed the onboarding bug", "Wrote 800 words", "Took a real lunch",
+  "Gave Elena the feedback I'd been sitting on", "Got the kids to bed on time", "Closed the Northside renewal",
+];
+const NIGHT_CONNECTIONS = [
+  "Mia read me her story at dinner, doing all the voices.", "Long walk with Priya after work. Mostly quiet.",
+  "Dad called to ask about the knee. He remembered.", "Marcus and I laughed about the 6am rehearsals.",
+  "Jo and I sat on the porch after the kids were down.", "Coffee with Dana. She asked good questions.",
+];
+const NIGHT_DRIFTS = [
+  "Checked email at dinner.", "Snapped at Jo when I was tired.", "Said yes to a call I should have moved.",
+  "Spent the afternoon reacting instead of building.", "Scrolled past midnight.",
+];
+const NIGHT_LOOPS: [string, string][] = [
+  ["Reply to the bank about the paperwork", "Find last quarter's statements"], ["Feedback for Elena's draft", "Read it once, then three notes"],
+  ["Book the dentist", "Call at 9"], ["Offsite agenda", "List the three decisions it must make"],
+  ["Northside renewal terms", "Email Sam the two options"], ["Fix the gate latch", "Buy the bracket on the way home"],
+  ["Plan Mia's birthday", "Ask Jo about Saturday"],
+];
 
 export async function loadSample(name = "Sam") {
   const today = todayStr();
@@ -176,7 +197,36 @@ export async function loadSample(name = "Sam") {
       body: "Peace was highest on the days you wrote about people (Dana, Marcus, the team) and lowest on days you wrote about the quarterly number, even though Drive was about the same either way. Mental Subtraction came with the biggest lift at close. A week is a small sample, so take it as a hint. For next week: try Invisible Chain once, and keep it about a person you'll never meet." },
   ];
 
-  await db.transaction("rw", [db.profile, db.checkins, db.entries, db.resurfaced, db.ledger, db.audits, db.thanks, db.reflections, db.values], async () => {
+  // Evenings: about half the days in the last two months, two evening-only days, and last night's shutdown list.
+  const nrand = rng(7);
+  const nights: Night[] = [];
+  const loops: Loop[] = [];
+  const checkedIn = new Set(checkins.map((c) => c.localDate));
+  for (let i = 60; i >= 1; i--) {
+    const date = addDays(today, -i);
+    const eveningOnly = i === 9 || i === 23;
+    // yesterday always has an evening, so the morning shows a shutdown list to carry
+    if (i !== 1 && !eveningOnly && (!checkedIn.has(date) || nrand() < 0.45)) continue;
+    const ts = new Date(`${date}T21:30:00`).toISOString();
+    const pick = <T,>(xs: T[]) => xs[Math.floor(nrand() * xs.length)];
+    nights.push({
+      id: `night-${date}`, localDate: date,
+      wins: [pick(NIGHT_WINS), pick(NIGHT_WINS), nrand() < 0.6 ? pick(NIGHT_WINS) : ""],
+      connection: nrand() < 0.8 ? pick(NIGHT_CONNECTIONS) : "",
+      drift: nrand() < 0.4 ? pick(NIGHT_DRIFTS) : "",
+      closedAt: ts, createdAt: ts, updatedAt: ts, dirty: 0,
+    });
+    const nLoops = i === 1 ? 3 : nrand() < 0.5 ? Math.floor(nrand() * 3) : 0;
+    const pool = [...NIGHT_LOOPS];
+    for (let k = 0; k < nLoops; k++) {
+      const [text, firstMove] = pool.splice(Math.floor(nrand() * pool.length), 1)[0];
+      loops.push({ id: uid(), localDate: date, text, firstMove: i === 1 || nrand() < 0.6 ? firstMove : undefined, doneOn: i > 1 && nrand() < 0.5 ? addDays(date, 1) : undefined, position: k, createdAt: ts, updatedAt: ts, dirty: 0 });
+    }
+  }
+
+  await db.transaction("rw", [db.profile, db.checkins, db.entries, db.resurfaced, db.ledger, db.audits, db.thanks, db.reflections, db.values, db.nights, db.loops], async () => {
+    await db.nights.clear(); await db.nights.bulkPut(nights);
+    await db.loops.clear(); await db.loops.bulkPut(loops);
     await db.values.clear(); await db.values.bulkPut(values);
     await db.ledger.clear(); await db.audits.clear(); await db.thanks.clear(); await db.reflections.clear();
     await db.ledger.bulkPut(ledger); await db.audits.bulkPut(audits); await db.thanks.bulkPut(thanks); await db.reflections.bulkPut(reflections);

@@ -43,8 +43,9 @@ Visit each tab once, then go offline. Install from the browser menu ("Install ap
 
 ## The four tabs
 
-- **Today** — one calm card: the value you carry today (with your own definition), the three dials, and the practice they suggest. Begin → a breath → the practice → your Sail. The Sail and the evening evidence line sit below the card once you're logged. With AI on, today's **Bearing** sits at the top. Arriving from a Library card (`/today?practice=<id>`) starts with that practice.
-- **Tide** — a month calendar (swipe or arrows). Each practiced day is a dot whose color *and* shape name its quadrant (Ballast = full sea-green dot, Grind = top half, Harbor = right half, Fog = small gray dot); a brass ring means you noted living a value. Unpracticed days are plain. Tap a day for its dials, value, evidence line, Sail and entries. Below: days practiced (a number, never a streak), your values with their moment counts and most recent moment in your own words, Drive and Peace by week, and **Seasons** (every 90 days from your first check-in). Each month has a printable **Tide Report** (`/tide/report?m=YYYY-MM`) that fits on one page; your own words are included only if you tick the box.
+- **Today** — one calm card: the value you carry today (one of your core values with your definition, a starter word if you haven't chosen values, or "Other…" for a word just for today), the three dials, and the practice they suggest. Begin → a breath → the practice → your Sail. The Sail and the evening evidence line sit below the card once you're logged. With AI on, today's **Bearing** sits at the top. Arriving from a Library card (`/today?practice=<id>`) starts with that practice.
+- **Night** — from 6pm (until the 4am rollover) Today shows an **Evening** card that opens `/today/night`. It has a shutdown list (open loops, each with an optional first move tomorrow), three wins, one connection, and a values reflection on this morning's value ("Where did I live it?" fills the evidence line; "Where did I drift?"). The next morning, Today shows last night's list under "From last night"; unchecked items stay with that night. Night entries are not sent to the AI.
+- **Tide** — a month calendar (swipe or arrows). Each practiced day is a dot whose color *and* shape name its quadrant (Ballast = full sea-green dot, Grind = top half, Harbor = right half, Fog = small gray dot); a brass ring means you noted living a value. Unpracticed days are plain. Tap a day for its dials, value, evidence line, Sail and entries. A **Days** toggle lists every day, newest first. Below: days practiced (a morning or an evening counts; a number, never a streak), your values with their moment counts and most recent moment in your own words, Drive and Peace by week, and **Seasons** (every 90 days from your first check-in). Each month has a printable **Tide Report** (`/tide/report?m=YYYY-MM`) that fits on one page; your own words are included only if you tick the box.
 - **Map** — the 30-day quadrant map, with the brass horizon as its Drive axis, plus the Growth + Peace tab.
 - **Library** — principle cards in Ballast's own words. "For today" picks cards from your value, quadrant and recent practices. Browse by value or by theme (the kind of day it helps), save cards, read a card, start its practice. **Ask Ballast** lives here.
 
@@ -99,9 +100,10 @@ What the AI writes is stored in `aiOutputs` (Bearings, Ask sessions, season revi
 | `lib/selection.ts` | Rule-based "which practice today" |
 | `lib/resurface.ts` | What to bring back at close |
 | `lib/quadrant.ts` | Quadrants; dividing lines are 5.5 until 14 check-ins, then your own median |
-| `lib/db.ts`, `store.ts`, `sync.ts` | IndexedDB (Dexie, version 5), writes, Supabase sync |
+| `lib/db.ts`, `store.ts`, `sync.ts` | IndexedDB (Dexie, version 6), writes, Supabase sync |
 | `lib/lenses.ts` | The older thinker Lenses (paraphrases). Due to be retired once the real Library exists |
-| `supabase/migrations/` | `0001`–`0010`, all additive |
+| `app/(app)/today/night`, `components/NightBits.tsx`, `components/DaysList.tsx` | The Night ritual, last night's carry, the Days history |
+| `supabase/migrations/` | `0001`–`0011`, all additive |
 
 A "day" rolls over at 4am local time. Writes always hit IndexedDB first and sync when signed in and online; newest `updated_at` wins.
 

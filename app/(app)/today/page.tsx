@@ -2,15 +2,16 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { db } from "@/lib/db";
-import { useCheckins, useEntries, useProfile, useValues } from "@/lib/hooks";
+import { useCheckins, useEntries, useNights, useProfile, useValues } from "@/lib/hooks";
 import { addDays, addMonths, daysInMonth, formatLong, greeting, todayStr } from "@/lib/dates";
 import { PRACTICES, availablePractices } from "@/lib/practices";
 import { midlines, quadrantOf } from "@/lib/quadrant";
 import { suggestPractice } from "@/lib/selection";
 import { pickResurfacing, type Resurfacing } from "@/lib/resurface";
 import { saveAiOutput, saveCheckin, saveEntry, setAfter, setDayValues, setSailAdvocate, setSailResult } from "@/lib/store";
-import { coreValues, unsureSails } from "@/lib/values";
-import { EvidenceCard, ValueChips, ValuesInvite } from "@/components/ValueBits";
+import { coreValues, dayValueOf, isEvening, unsureSails } from "@/lib/values";
+import { DayValuePicker, EvidenceCard, ValueChips, ValuesInvite } from "@/components/ValueBits";
+import { EveningCard, LoopsCarry } from "@/components/NightBits";
 import type { Checkin, Entry, PracticeId, SailResult, Value } from "@/lib/types";
 import BreathGate from "@/components/BreathGate";
 import DialSlider from "@/components/DialSlider";
@@ -32,6 +33,7 @@ export default function TodayPage() {
   const checkins = useCheckins();
   const entries = useEntries();
   const allValues = useValues();
+  const nights = useNights();
   const values = useMemo(() => coreValues(allValues), [allValues]);
   const today = todayStr();
 
@@ -49,6 +51,8 @@ export default function TodayPage() {
   const [sail, setSail] = useState("");
   const [floor, setFloor] = useState("");
   const [floorValueId, setFloorValueId] = useState<string | undefined>();
+  // today's value when it isn't a core value (a starter word, or one typed just for today)
+  const [dayValue, setDayValue] = useState<string | undefined>();
   const [sailValue, setSailValue] = useState<string | undefined>();
   const [saving, setSaving] = useState(false);
   const [resurfaced, setResurfaced] = useState<Resurfacing | null>(null);
@@ -81,15 +85,18 @@ export default function TodayPage() {
     setPeace(todayCheckin?.peace ?? 5);
     setVoice(todayCheckin?.voice ?? 5);
     setFloorValueId(todayCheckin?.floorValueId);
+    setDayValue(todayCheckin?.dayValue);
   }, [checkins, todayCheckin, drive]);
 
   // Yesterday's value, asked about once in the morning if no evidence line was written. Snapshot so it doesn't vanish mid-typing.
   const [yesterday, setYesterday] = useState<Checkin | null>(null);
   useEffect(() => {
-    if (yesterday || !checkins) return;
+    if (yesterday || !checkins || !nights) return;
     const y = checkins.find((c) => c.localDate === addDays(today, -1));
-    if (y?.floorValueId && !y.evidence) setYesterday(y);
-  }, [checkins, today, yesterday]);
+    // last night's evening already asked "Where did I live it?", so only ask again if the evening was skipped
+    const closedLastNight = nights.some((n) => n.localDate === addDays(today, -1) && n.closedAt);
+    if ((y?.floorValueId || y?.dayValue) && !y.evidence && !closedLastNight) setYesterday(y);
+  }, [checkins, nights, today, yesterday]);
 
   // The most recent unanswered Sail from the last few days, asked about once at the next check-in.
   const openSail: Entry | undefined = useMemo(
@@ -130,11 +137,15 @@ export default function TodayPage() {
   const p = PRACTICES[activePractice];
 
   const monthPrefix = today.slice(0, 7);
-  const daysPracticed = useMemo(() => new Set((checkins ?? []).filter((c) => c.localDate.startsWith(monthPrefix)).map((c) => c.localDate)).size, [checkins, monthPrefix]);
+  // a morning or an evening counts, once per day
+  const daysPracticed = useMemo(() => new Set([...(checkins ?? []).map((c) => c.localDate), ...(nights ?? []).map((n) => n.localDate)].filter((d) => d.startsWith(monthPrefix))).size, [checkins, nights, monthPrefix]);
 
   if (!profile || !checkins || !entries || !allValues || drive == null || peace == null) return <div aria-busy="true" />;
   const invite = values.length === 0 && !profile.valuesInviteDismissed ? <ValuesInvite /> : null;
-  const carried = values.find((v) => v.id === floorValueId);
+  const carriedCore = values.find((v) => v.id === floorValueId);
+  const carried = carriedCore ? { name: carriedCore.name, definition: carriedCore.definition } : dayValue ? { name: dayValue, definition: "" } : undefined;
+  // saves today's value onto the check-in if it changed
+  const persistValue = (c: Checkin) => (floorValueId !== c.floorValueId || dayValue !== c.dayValue ? setDayValues(c.id, { floorValueId, dayValue }) : Promise.resolve());
   const sailValueOn = !!sail.trim() && values.length > 0;
 
   const tideLabel = daysPracticed === 0 ? "The tide is out. No pressure." : `${daysPracticed} ${daysPracticed === 1 ? "day" : "days"} practiced this month`;
@@ -157,8 +168,8 @@ export default function TodayPage() {
   async function finishShort() {
     setSaving(true);
     const c = await saveCheckin(today, drive!, peace!, voice);
-    if (floorValueId !== c.floorValueId) await setDayValues(c.id, { floorValueId });
-    if (profile!.aiConsent) void makeBearing(floorValueId);
+    await persistValue(c);
+    if (profile!.aiConsent) void makeBearing(carried);
     const line = (fields.line ?? "").trim();
     await saveEntry({ localDate: today, practice: "short_day", prompt: PRACTICES.short_day.prompt, fields: { line }, body: line, tags: [], sail: sail.trim() || undefined, checkinId: c.id });
     setResurfaced(null);
@@ -186,7 +197,7 @@ export default function TodayPage() {
       checkinId: c.id,
       resurfaceOn: p.checkBack ? addMonths(today, p.checkBack[checkBack].months) : undefined,
     });
-    if (!skipIntention && values.length && floorValueId !== c.floorValueId) await setDayValues(c.id, { floorValueId });
+    await persistValue(c);
     setDistress(suggestsDistress([...Object.values(clean), sail, floor]));
     const shown = await db.resurfaced.toArray();
     const r = pickResurfacing({ entries: await db.entries.toArray(), shown, today, peace: c.peace, enough: profile!.enough, excludeId: entry.id });
@@ -198,15 +209,15 @@ export default function TodayPage() {
   }
 
   const leaveCard = () => {
-    setRiseFrom(todayCheckin ? null : daysPracticed);
-    setAskFloorLater(values.length > 0 && !floorValueId);
+    // today already counted (an earlier check-in or last night's evening, before 4am): nothing to rise
+    setRiseFrom(todayCheckin || nights?.some((n) => n.localDate === today) ? null : daysPracticed);
+    setAskFloorLater(!floorValueId && !dayValue);
   };
 
   /** Today's Bearing, made once a day when you begin. Quietly skipped if the AI can't answer. */
-  async function makeBearing(floorId?: string) {
+  async function makeBearing(floor?: { name: string; definition: string }) {
     const id = `bearing-${today}`;
     if (await db.aiOutputs.get(id)) return;
-    const floor = values.find((v) => v.id === floorId);
     const weekAgo = addDays(today, -7);
     const recentlyShown = (await db.aiOutputs.where("kind").equals("bearing").toArray()).filter((o) => o.id >= `bearing-${weekAgo}`).flatMap((o) => o.cardIds);
     const r = await callAI<{ text: string; cardIds: string[] }>("/api/ai/bearing", {
@@ -223,9 +234,9 @@ export default function TodayPage() {
   async function begin() {
     leaveCard();
     const c = await saveCheckin(today, drive!, peace!, voice);
-    if (values.length && floorValueId !== c.floorValueId) await setDayValues(c.id, { floorValueId });
+    await persistValue(c);
     setStep("breath");
-    if (profile!.aiConsent) void makeBearing(c.floorValueId ?? floorValueId);
+    if (profile!.aiConsent) void makeBearing(carried);
     // Ask Claude while the breath gate runs; if it doesn't answer in time, the rule-based pick stands.
     if (profile!.aiConsent) {
       const avail = availablePractices({ countedDays: profile!.countedDays, hasEnough: Object.values(profile!.enough).some(Boolean), hasValues: values.length > 0 });
@@ -244,13 +255,15 @@ export default function TodayPage() {
 
   // ───── already done today
   if (step === "dials" && todayEntries.length > 0 && !adding) {
-    const held = allValues.find((v) => v.id === todayCheckin?.floorValueId);
+    const held = dayValueOf(todayCheckin, allValues);
     const todaySail = [...todayEntries].reverse().find((e) => e.sail);
     const serves = todaySail?.sailValue && todaySail.sailValue !== "unsure" ? allValues.find((v) => v.id === todaySail.sailValue) : undefined;
     return (
       <div className="fade-in space-y-6">
         <Header name={profile.name} />
         {profile.aiConsent && <Bearing today={today} />}
+        {isEvening() && <EveningCard today={today} />}
+        {!isEvening() && <LoopsCarry today={today} />}
         <section aria-labelledby="logged-h" className="card space-y-5">
           <div>
             <p id="logged-h" className="eyebrow">Today is logged</p>
@@ -279,7 +292,7 @@ export default function TodayPage() {
         </section>
         {todaySail && (
           <section aria-labelledby="sail-h" className="card-quiet">
-            <p id="sail-h" className="text-sm text-muted">Today's Sail</p>
+            <p id="sail-h" className="text-sm text-muted">One thing that matters</p>
             <p className="mt-1 font-serif text-lg">{todaySail.sail}</p>
             {serves && <p className="mt-1 text-sm text-muted">Serves {serves.name}</p>}
           </section>
@@ -315,7 +328,7 @@ export default function TodayPage() {
             <p className="font-serif text-lg leading-relaxed">Some of what you wrote sounded heavy. Ballast isn't a therapist and can't be there the way a person can. If this is more than a rough patch, please reach out to someone you trust, or a crisis line. In the US you can call or text 988.</p>
           </aside>
         )}
-        {checkinId && values.length > 0 && new Date().getHours() >= 17 && <CloseEvidence checkinId={checkinId} checkins={checkins} values={values} />}
+        {isEvening() && <EveningCard today={today} />}
         {resurfaced && <ResurfacedCard r={resurfaced} />}
         <LensIdea lenses={profile.lenses} practice={p.id} seed={today} offset={1} variant="card" />
         {checkinId && (
@@ -350,13 +363,15 @@ export default function TodayPage() {
       <div className="fade-in space-y-6">
         <Header name={profile.name} />
         {profile.aiConsent && <Bearing today={today} />}
+        {isEvening() && <EveningCard today={today} />}
+        <LoopsCarry today={today} />
         {invite}
         <Nudges />
-        {sailEntry && <SailCheck entry={sailEntry} today={today} answer={sailAnswer} carried={values.length ? allValues.find((v) => v.id === checkins.find((c) => c.localDate === sailEntry.localDate)?.floorValueId) : undefined} onAnswer={(r) => { setSailAnswer(r); void setSailResult(sailEntry.id, r); }} onAdvocate={(t) => void setSailAdvocate(sailEntry.id, t)} />}
+        {sailEntry && <SailCheck entry={sailEntry} today={today} answer={sailAnswer} carried={dayValueOf(checkins.find((c) => c.localDate === sailEntry.localDate), allValues)} onAnswer={(r) => { setSailAnswer(r); void setSailResult(sailEntry.id, r); }} onAdvocate={(t) => void setSailAdvocate(sailEntry.id, t)} />}
         {yesterday && values.length > 0 && <EvidenceCard key={yesterday.id} checkin={yesterday} values={values} when="yesterday" />}
         <section aria-label="Today's check-in" className="card space-y-7">
-          {values.length > 0 && <FloorValue values={values} value={floorValueId} onChange={setFloorValueId} carried={carried} />}
-          <div className={`space-y-7 ${values.length > 0 ? "border-t border-line pt-6" : ""}`}>
+          <DayValuePicker values={values} floorValueId={floorValueId} dayValue={dayValue} onPick={(id, word) => { setFloorValueId(id); setDayValue(word); }} carried={carried} />
+          <div className="space-y-7 border-t border-line pt-6">
             <DialSlider label="Drive" hint="How hungry, focused and in motion do you feel?" low="Idle" high="Charging" value={drive} onChange={setDrive} ghost={todayCheckin ? undefined : lastCheckin?.drive} />
             <DialSlider label="Peace" hint="How settled, present and “enough” do you feel?" low="Restless" high="Settled" value={peace} onChange={setPeace} ghost={todayCheckin ? undefined : lastCheckin?.peace} />
             <DialSlider label="Voice" hint="How have you been talking to yourself: more critic, or more advocate?" low="Critic" high="Advocate" value={voice} onChange={setVoice} ghost={todayCheckin ? undefined : lastCheckin?.voice} />
@@ -389,10 +404,10 @@ export default function TodayPage() {
           <input id="f-line" className="field serif" value={fields.line ?? ""} onChange={(e) => setFields({ line: e.target.value })} placeholder={PRACTICES.short_day.fields[0].placeholder} />
         </div>
         <div>
-          <label htmlFor="sail" className="mb-2 block text-[15px]">Sail: what I'm reaching for today <span className="text-muted">(optional)</span></label>
-          <input id="sail" className="field serif" value={sail} onChange={(e) => setSail(e.target.value)} placeholder="Today I'm going for…" />
+          <label htmlFor="sail" className="mb-2 block text-[15px]">One thing that matters today <span className="text-muted">(optional)</span></label>
+          <input id="sail" className="field serif" value={sail} onChange={(e) => setSail(e.target.value)} placeholder="The one thing is…" />
         </div>
-        {askFloorLater && <FloorValue values={values} value={floorValueId} onChange={setFloorValueId} carried={carried} />}
+        {askFloorLater && <DayValuePicker values={values} floorValueId={floorValueId} dayValue={dayValue} onPick={(id, word) => { setFloorValueId(id); setDayValue(word); }} carried={carried} />}
         <div className="flex items-center gap-3">
           <button className="btn" onClick={() => void finishShort()} disabled={saving || !(fields.line ?? "").trim()}>{saving ? "Saving…" : "Close today"}</button>
           <button className="btn-quiet rounded-full" onClick={() => setStep("dials")}>Back</button>
@@ -496,31 +511,25 @@ export default function TodayPage() {
   return (
     <div className="fade-in space-y-7">
       <div>
-        <h1 className="font-serif text-3xl">{values.length ? "Your Sail" : "Floor & Sail"}</h1>
-        <p className="mt-2 text-muted">{values.length ? "Your values are the ballast. Your goals are the sails. Both optional." : "One line for what you're reaching for, and one for what stays true either way. Both optional."}</p>
+        <h1 className="font-serif text-3xl">One thing that matters</h1>
+        <p className="mt-2 text-muted">Your values are the ballast. Your goals are the sails. Today's sail is one line, and it's optional.</p>
       </div>
-      {askFloorLater && <FloorValue values={values} value={floorValueId} onChange={setFloorValueId} carried={carried} />}
+      {askFloorLater && <DayValuePicker values={values} floorValueId={floorValueId} dayValue={dayValue} onPick={(id, word) => { setFloorValueId(id); setDayValue(word); }} carried={carried} />}
       {!askFloorLater && carried && <p className="text-[15px] text-muted">Carrying <span className="font-serif text-lg text-ink">{carried.name}</span> today.</p>}
       <div>
-        <label htmlFor="sail" className="mb-2 block text-[15px]">Sail: what I'm reaching for today</label>
-        <input id="sail" className="field serif" value={sail} onChange={(e) => setSail(e.target.value)} placeholder="Today I'm going for…" />
+        <label htmlFor="sail" className="mb-2 block text-[15px]">One thing that matters today</label>
+        <input id="sail" className="field serif" value={sail} onChange={(e) => setSail(e.target.value)} placeholder="The one thing is…" />
       </div>
       {sailValueOn && (
         <div>
           <p id="sail-value" className="mb-2 text-[15px]">Which value does this serve?</p>
-          <ValueChips values={values} value={sailValue} onChange={setSailValue} label="Which value does this Sail serve" extra={[{ id: "unsure", name: "Not sure" }]} />
+          <ValueChips values={values} value={sailValue} onChange={setSailValue} label="Which value does this serve" extra={[{ id: "unsure", name: "Not sure" }]} />
           {sailValue === "unsure" && (
             <p className="mt-2 text-sm text-muted">
               That's fine. Not every goal has to justify itself.
               {unsureSails(entries, addDays(today, -14)) >= 1 && " If it keeps coming up, “Whose hunger is this?” can help sort your own ambitions from borrowed ones."}
             </p>
           )}
-        </div>
-      )}
-      {values.length === 0 && (
-        <div>
-          <label htmlFor="floor" className="mb-2 block text-[15px]">Floor: what stays true even if today goes badly</label>
-          <input id="floor" className="field serif" value={floor} onChange={(e) => setFloor(e.target.value)} placeholder="Whatever happens, I still have…" />
         </div>
       )}
       <div className="flex items-center gap-3">
@@ -538,10 +547,10 @@ export default function TodayPage() {
 const SAIL_CHOICES: [SailResult, string][] = [["filled", "Filled"], ["partly", "Partly"], ["not", "Not this time"]];
 
 /** Closes the loop on the last Sail. On a miss, the Floor written that day comes back, so a miss lands softly. */
-function SailCheck({ entry, today, answer, carried, onAnswer, onAdvocate }: { entry: Entry; today: string; answer: SailResult | null; carried?: Value; onAnswer: (r: SailResult) => void; onAdvocate: (text: string) => void }) {
+function SailCheck({ entry, today, answer, carried, onAnswer, onAdvocate }: { entry: Entry; today: string; answer: SailResult | null; carried?: { name: string; definition: string }; onAnswer: (r: SailResult) => void; onAdvocate: (text: string) => void }) {
   const [advocate, setAdvocate] = useState(entry.sailAdvocate ?? "");
   const [kept, setKept] = useState(false);
-  const when = entry.localDate === addDays(today, -1) ? "Yesterday's Sail" : "Your last Sail";
+  const when = entry.localDate === addDays(today, -1) ? "Yesterday's one thing" : "Your last one thing";
   return (
     <section aria-labelledby="sail-check" className="space-y-3 rounded-2xl border border-line p-5">
       <p id="sail-check" className="text-sm text-muted">{when}</p>
@@ -558,7 +567,7 @@ function SailCheck({ entry, today, answer, carried, onAnswer, onAdvocate }: { en
         <p className="text-[15px] text-muted">
           {entry.floor ? <>Your Floor held either way: <span className="font-serif text-ink">{entry.floor}</span></>
             : carried ? <>The result moves. The value holds. You still carried <span className="font-serif text-ink">{carried.name}</span>{carried.definition ? <>: {carried.definition}</> : "."}</>
-            : "Noted. A Sail is a direction, not a verdict."}
+            : "Noted. It's a direction, not a verdict."}
         </p>
       )}
       {answer && answer !== "filled" && (
@@ -588,22 +597,4 @@ function Header({ name }: { name: string }) {
       <HorizonLine className="mt-4" tick={Math.min(1, Math.max(0, (h - 5) / 17))} />
     </header>
   );
-}
-
-/** "Today I carry: Presence", with their own definition beneath. */
-function FloorValue({ values, value, onChange, carried }: { values: Value[]; value?: string; onChange: (id: string | undefined) => void; carried?: Value }) {
-  return (
-    <div>
-      <p className="mb-3 text-[15px]">{carried ? <>Today I carry <span className="font-serif text-xl">{carried.name}</span></> : "Today I carry…"}</p>
-      <ValueChips values={values} value={value} onChange={onChange} label="Today I carry" />
-      {carried?.definition && <p className="mt-2 font-serif text-[17px] leading-relaxed text-muted">{carried.definition}</p>}
-    </div>
-  );
-}
-
-/** At close in the evening, the evidence line is right there. Reads the fresh check-in so the Floor value is current. */
-function CloseEvidence({ checkinId, checkins, values }: { checkinId: string; checkins: Checkin[]; values: Value[] }) {
-  const c = checkins.find((x) => x.id === checkinId);
-  if (!c) return null;
-  return <EvidenceCard key={c.id + (c.floorValueId ?? "")} checkin={c} values={values} when="today" />;
 }

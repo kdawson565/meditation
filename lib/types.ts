@@ -40,6 +40,8 @@ export interface Checkin {
   floorValueId?: string;
   /** one line: a moment today the value was lived. Optional; a blank day is never "missed". */
   evidence?: string;
+  /** today's value when it isn't one of your core values: a starter word (Steady) or one typed just for today */
+  dayValue?: string;
   createdAt: string;
   updatedAt: string;
   dirty: 0 | 1;
@@ -121,6 +123,39 @@ export interface Thank {
   status: "owed" | "sent";
   draft?: string;
   sentAt?: string;
+  createdAt: string;
+  updatedAt: string;
+  deletedAt?: string;
+  dirty: 0 | 1;
+}
+
+/** The evening: one per date. Id is "night-YYYY-MM-DD" so two devices write the same row. */
+export interface Night {
+  id: string;
+  localDate: string;
+  /** three short wins; blanks allowed */
+  wins: string[];
+  /** a moment with someone to remember */
+  connection: string;
+  /** values reflection: where I drifted. ("Where did I live it?" is the check-in's evidence line.) */
+  drift: string;
+  /** set when "Close the day" was pressed */
+  closedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+  dirty: 0 | 1;
+}
+
+/** An open loop from the shutdown list. Shown the next morning only, then it quietly drops off. */
+export interface Loop {
+  id: string;
+  /** the night it was written */
+  localDate: string;
+  text: string;
+  firstMove?: string;
+  /** the day it was checked off */
+  doneOn?: string;
+  position: number;
   createdAt: string;
   updatedAt: string;
   deletedAt?: string;

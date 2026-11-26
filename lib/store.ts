@@ -1,7 +1,7 @@
 import { db, now } from "./db";
 import { scheduleSync } from "./sync";
 import { uid } from "./dates";
-import type { AiOutput, PracticeId, Audit, Checkin, Entry, EnoughLine, LedgerItem, Profile, Reflection, SailResult, Thank, Value } from "./types";
+import type { AiOutput, Loop, Night, PracticeId, Audit, Checkin, Entry, EnoughLine, LedgerItem, Profile, Reflection, SailResult, Thank, Value } from "./types";
 import { addDays, todayStr } from "./dates";
 
 export const emptyEnough: EnoughLine = { money: "", health: "", relationships: "", time: "" };
@@ -156,8 +156,9 @@ export async function setValueDefinition(id: string, definition: string) {
 }
 
 /** The day's Floor value and evidence line live on the day's check-in. */
-export async function setDayValues(checkinId: string, patch: { floorValueId?: string; evidence?: string }) {
+export async function setDayValues(checkinId: string, patch: { floorValueId?: string; evidence?: string; dayValue?: string }) {
   const clean: Partial<Checkin> = { ...patch };
+  if ("dayValue" in patch) clean.dayValue = patch.dayValue?.trim() || undefined;
   if (patch.evidence !== undefined) clean.evidence = patch.evidence.trim() || undefined;
   await db.checkins.update(checkinId, { ...clean, updatedAt: now(), dirty: 1 });
   scheduleSync();
@@ -177,5 +178,36 @@ export async function saveAiOutput(o: Omit<AiOutput, "createdAt" | "updatedAt" |
   const t = now();
   const existing = await db.aiOutputs.get(o.id);
   await db.aiOutputs.put({ ...o, createdAt: existing?.createdAt ?? t, updatedAt: t, dirty: 1 });
+  scheduleSync();
+}
+
+// ───── Night
+
+export const nightId = (localDate: string) => `night-${localDate}`;
+
+/** Create or update the evening for a date. Saves as you go; nothing is required. */
+export async function saveNight(localDate: string, patch: Partial<Pick<Night, "wins" | "connection" | "drift" | "closedAt">>) {
+  const t = now();
+  const id = nightId(localDate);
+  const existing = await db.nights.get(id);
+  const n: Night = { id, localDate, wins: ["", "", ""], connection: "", drift: "", createdAt: t, ...existing, ...patch, updatedAt: t, dirty: 1 };
+  await db.nights.put(n);
+  scheduleSync();
+  return n;
+}
+
+export async function addLoop(localDate: string, text: string) {
+  const t = now();
+  const position = await db.loops.where("localDate").equals(localDate).count();
+  const l: Loop = { id: uid(), localDate, text: text.trim().slice(0, 200), position, createdAt: t, updatedAt: t, dirty: 1 };
+  await db.loops.put(l);
+  // a loop alone still makes this an evening practiced
+  if (!(await db.nights.get(nightId(localDate)))) await saveNight(localDate, {});
+  scheduleSync();
+  return l;
+}
+
+export async function updateLoop(id: string, patch: Partial<Pick<Loop, "text" | "firstMove" | "doneOn" | "deletedAt">>) {
+  await db.loops.update(id, { ...patch, updatedAt: now(), dirty: 1 });
   scheduleSync();
 }

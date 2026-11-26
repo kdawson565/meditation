@@ -58,3 +58,17 @@ export const livedValue = (c: Checkin) => !!c.evidence?.trim();
 export function unsureSails(entries: Entry[], since: string) {
   return entries.filter((e) => e.sailValue === "unsure" && !e.deletedAt && e.localDate >= since).length;
 }
+
+/** Starter words for today's value, shown when no core values are set. */
+export const DAY_VALUE_STARTERS = ["Present", "Generous", "Steady", "Brave", "Patient"];
+
+/** Today's value on a check-in: a core value (with its definition) or a word chosen just for the day. */
+export function dayValueOf(c: Checkin | undefined, all: Value[]): { name: string; definition: string } | undefined {
+  if (!c) return undefined;
+  const v = all.find((x) => x.id === c.floorValueId);
+  if (v) return { name: v.name, definition: v.definition };
+  return c.dayValue ? { name: c.dayValue, definition: "" } : undefined;
+}
+
+/** Evening opens at 6pm and stays open until the day rolls over at 4am. */
+export const isEvening = (now = new Date()) => now.getHours() >= 18 || now.getHours() < 4;

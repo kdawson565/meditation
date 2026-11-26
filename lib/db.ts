@@ -1,5 +1,5 @@
 import Dexie, { type Table } from "dexie";
-import type { AiOutput, Audit, Checkin, Entry, LedgerItem, Profile, Reflection, Resurfaced, SavedCard, Thank, Value } from "./types";
+import type { AiOutput, Audit, Checkin, Loop, Night, Entry, LedgerItem, Profile, Reflection, Resurfaced, SavedCard, Thank, Value } from "./types";
 
 class BallastDB extends Dexie {
   profile!: Table<Profile, string>;
@@ -13,6 +13,8 @@ class BallastDB extends Dexie {
   values!: Table<Value, string>;
   savedCards!: Table<SavedCard, string>;
   aiOutputs!: Table<AiOutput, string>;
+  nights!: Table<Night, string>;
+  loops!: Table<Loop, string>;
   meta!: Table<{ key: string; value: string }, string>;
 
   constructor() {
@@ -42,6 +44,11 @@ class BallastDB extends Dexie {
     this.version(5).stores({
       aiOutputs: "id, kind, dirty",
     });
+    // v6: the Night ritual (one row per date) and its shutdown list
+    this.version(6).stores({
+      nights: "id, localDate, dirty",
+      loops: "id, localDate, dirty",
+    });
   }
 }
 
@@ -50,5 +57,5 @@ export const db = new BallastDB();
 export const now = () => new Date().toISOString();
 
 export async function wipeLocal() {
-  await Promise.all([db.profile.clear(), db.checkins.clear(), db.entries.clear(), db.resurfaced.clear(), db.meta.clear(), db.ledger.clear(), db.audits.clear(), db.thanks.clear(), db.reflections.clear(), db.values.clear(), db.savedCards.clear(), db.aiOutputs.clear()]);
+  await Promise.all([db.profile.clear(), db.checkins.clear(), db.entries.clear(), db.resurfaced.clear(), db.meta.clear(), db.ledger.clear(), db.audits.clear(), db.thanks.clear(), db.reflections.clear(), db.values.clear(), db.savedCards.clear(), db.aiOutputs.clear(), db.nights.clear(), db.loops.clear()]);
 }

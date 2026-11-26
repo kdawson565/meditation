@@ -1,7 +1,7 @@
 import { db } from "./db";
 import { supabase } from "./supabase";
 import type { Table } from "dexie";
-import type { AiOutput, Audit, Checkin, Entry, LedgerItem, Profile, Reflection, SavedCard, Thank, Value } from "./types";
+import type { AiOutput, Audit, Checkin, Loop, Night, Entry, LedgerItem, Profile, Reflection, SavedCard, Thank, Value } from "./types";
 
 /**
  * Local-first sync. Everything is written to IndexedDB first (so the ritual works offline),
@@ -52,6 +52,16 @@ const phase2: Mapper<any>[] = [ // eslint-disable-line @typescript-eslint/no-exp
     fromRow: (r): Reflection => ({ id: r.id, weekStart: r.week_start, body: r.body, source: r.source, cardIds: r.card_ids ?? [], practiceId: r.practice_id ?? undefined, createdAt: r.created_at, updatedAt: r.updated_at, dirty: 0 }),
   },
   {
+    name: "nights", table: db.nights, conflict: "user_id,id",
+    toRow: (x: Night, u) => ({ id: x.id, user_id: u, local_date: x.localDate, wins: x.wins, connection: x.connection, drift: x.drift, closed_at: x.closedAt ?? null, created_at: x.createdAt, updated_at: x.updatedAt }),
+    fromRow: (r): Night => ({ id: r.id, localDate: r.local_date, wins: r.wins ?? ["", "", ""], connection: r.connection ?? "", drift: r.drift ?? "", closedAt: r.closed_at ?? undefined, createdAt: r.created_at, updatedAt: r.updated_at, dirty: 0 }),
+  },
+  {
+    name: "loops", table: db.loops,
+    toRow: (x: Loop, u) => ({ id: x.id, user_id: u, local_date: x.localDate, text: x.text, first_move: x.firstMove ?? null, done_on: x.doneOn ?? null, position: x.position, created_at: x.createdAt, updated_at: x.updatedAt, deleted_at: x.deletedAt ?? null }),
+    fromRow: (r): Loop => ({ id: r.id, localDate: r.local_date, text: r.text, firstMove: r.first_move ?? undefined, doneOn: r.done_on ?? undefined, position: r.position ?? 0, createdAt: r.created_at, updatedAt: r.updated_at, deletedAt: r.deleted_at ?? undefined, dirty: 0 }),
+  },
+  {
     name: "ai_outputs", table: db.aiOutputs, conflict: "user_id,id",
     toRow: (x: AiOutput, u) => ({ id: x.id, user_id: u, kind: x.kind, body: x.body, card_ids: x.cardIds, data: x.data ?? null, created_at: x.createdAt, updated_at: x.updatedAt, deleted_at: x.deletedAt ?? null }),
     fromRow: (r): AiOutput => ({ id: r.id, kind: r.kind, body: r.body ?? "", cardIds: r.card_ids ?? [], data: r.data ?? undefined, createdAt: r.created_at, updatedAt: r.updated_at, deletedAt: r.deleted_at ?? undefined, dirty: 0 }),
@@ -85,7 +95,7 @@ const toRow = {
   }),
   checkin: (c: Checkin, userId: string) => ({
     id: c.id, user_id: userId, local_date: c.localDate, drive: c.drive, peace: c.peace, voice: c.voice ?? null,
-    peace_after: c.peaceAfter ?? null, drive_after: c.driveAfter ?? null, floor_value_id: c.floorValueId ?? null, evidence: c.evidence ?? null, created_at: c.createdAt, updated_at: c.updatedAt,
+    peace_after: c.peaceAfter ?? null, drive_after: c.driveAfter ?? null, floor_value_id: c.floorValueId ?? null, evidence: c.evidence ?? null, day_value: c.dayValue ?? null, created_at: c.createdAt, updated_at: c.updatedAt,
   }),
   entry: (e: Entry, userId: string) => ({
     id: e.id, user_id: userId, local_date: e.localDate, practice: e.practice, prompt: e.prompt,
@@ -145,7 +155,7 @@ export async function syncNow(): Promise<{ ok: boolean; message: string }> {
       const local = await db.checkins.get(r.id);
       if (local && local.updatedAt >= r.updated_at) continue;
       await db.checkins.put({
-        id: r.id, localDate: r.local_date, drive: r.drive, peace: r.peace, voice: r.voice ?? undefined, peaceAfter: r.peace_after ?? undefined, driveAfter: r.drive_after ?? undefined, floorValueId: r.floor_value_id ?? undefined, evidence: r.evidence ?? undefined,
+        id: r.id, localDate: r.local_date, drive: r.drive, peace: r.peace, voice: r.voice ?? undefined, peaceAfter: r.peace_after ?? undefined, driveAfter: r.drive_after ?? undefined, floorValueId: r.floor_value_id ?? undefined, evidence: r.evidence ?? undefined, dayValue: r.day_value ?? undefined,
         createdAt: r.created_at, updatedAt: r.updated_at, dirty: 0,
       });
     }

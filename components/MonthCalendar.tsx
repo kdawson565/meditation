@@ -6,18 +6,20 @@ import { formatLong } from "@/lib/dates";
 import { monthGrid } from "@/lib/tide";
 import { livedValue } from "@/lib/values";
 import { QUADRANT_INFO } from "@/lib/quadrant";
-import DayDot from "./DayDot";
+import DayDot, { EveningDot } from "./DayDot";
 
 const WEEKDAYS = ["M", "T", "W", "T", "F", "S", "S"];
 
 /** A month of days. Swipe left/right (or use the arrows above) to move between months. Pass no onSelect for a static print version. */
-export default function MonthCalendar({ month, byDate, quadrants, today, onSelect, onSwipe }: {
+export default function MonthCalendar({ month, byDate, quadrants, today, onSelect, onSwipe, nights }: {
   month: string;
   byDate: Map<string, Checkin>;
   quadrants: Map<string, Quadrant>;
   today: string;
   onSelect?: (date: string) => void;
   onSwipe?: (dir: -1 | 1) => void;
+  /** dates with an evening, so an evening-only day still shows */
+  nights?: Set<string>;
 }) {
   const start = useRef<{ x: number; y: number } | null>(null);
   const cells = monthGrid(month);
@@ -42,11 +44,12 @@ export default function MonthCalendar({ month, byDate, quadrants, today, onSelec
           const q = quadrants.get(date);
           const future = date > today;
           const isToday = date === today;
-          const label = `${formatLong(date)}${c && q ? `: ${QUADRANT_INFO[q].name}${livedValue(c) ? ", lived a value" : ""}` : future ? "" : ", no check-in"}`;
+          const evening = !!nights?.has(date);
+          const label = `${formatLong(date)}${c && q ? `: ${QUADRANT_INFO[q].name}${livedValue(c) ? ", lived a value" : ""}${evening ? ", evening closed" : ""}` : evening ? ": evening only" : future ? "" : ", no check-in"}`;
           const inner = (
             <>
               <span className={`text-xs tabular-nums ${isToday ? "font-semibold text-ink underline decoration-brass decoration-2 underline-offset-4" : "text-muted"}`}>{Number(date.slice(8))}</span>
-              <span className="flex h-7 w-7 items-center justify-center">{c && q && <DayDot q={q} ring={livedValue(c)} />}</span>
+              <span className="flex h-7 w-7 items-center justify-center">{c && q ? <DayDot q={q} ring={livedValue(c)} /> : evening ? <EveningDot /> : null}</span>
             </>
           );
           return (

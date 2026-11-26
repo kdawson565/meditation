@@ -12,13 +12,20 @@ import Sheet from "@/components/Sheet";
 import DayDetail from "@/components/DayDetail";
 import GrowthPeace from "@/components/GrowthPeace";
 import SeasonAI from "@/components/SeasonAI";
-import { useProfile } from "@/lib/hooks";
+import { useNights, useProfile } from "@/lib/hooks";
+import { useLiveQuery } from "dexie-react-hooks";
+import { db } from "@/lib/db";
+import DaysList from "@/components/DaysList";
+import Segmented from "@/components/Segmented";
 
 export default function TidePage() {
   const checkins = useCheckins();
   const entries = useEntries();
   const allValues = useValues();
   const profile = useProfile();
+  const nights = useNights();
+  const loops = useLiveQuery(async () => (await db.loops.toArray()).filter((l) => !l.deletedAt).sort((a, b) => a.position - b.position), []);
+  const [view, setView] = useState<"calendar" | "days">("calendar");
   const today = todayStr();
   const [month, setMonth] = useState(monthOf(today));
   const [day, setDay] = useState<string | null>(null);
@@ -26,10 +33,11 @@ export default function TidePage() {
   const byDate = useMemo(() => new Map((checkins ?? []).map((c) => [c.localDate, c])), [checkins]);
   const quadrants = useMemo(() => quadrantsByDate(checkins ?? []), [checkins]);
 
-  if (!checkins || !entries || !allValues || !profile) return <div aria-busy="true" />;
+  if (!checkins || !entries || !allValues || !profile || !nights || !loops) return <div aria-busy="true" />;
+  const nightDates = new Set(nights.map((n) => n.localDate));
   const values = coreValues(allValues);
   const firstMonth = checkins.length ? monthOf(checkins[0].localDate) : monthOf(today);
-  const sum = summarizeMonth(month, checkins, entries, allValues, today);
+  const sum = summarizeMonth(month, checkins, entries, allValues, today, nights);
   const isCurrent = month === monthOf(today);
   const go = (dir: -1 | 1) => {
     const next = shiftMonth(month, dir);
@@ -42,8 +50,16 @@ export default function TidePage() {
 
   return (
     <div className="fade-in space-y-10">
-      <h1 className="font-serif text-3xl">Tide</h1>
+      <div className="space-y-4">
+        <h1 className="font-serif text-3xl">Tide</h1>
+        <Segmented label="Tide views" value={view} onChange={setView} items={[["calendar", "Calendar"], ["days", "Days"]] as const} />
+      </div>
 
+      {view === "days" ? (
+        <section aria-label="Days" className="-mt-4">
+          <DaysList checkins={checkins} entries={entries} nights={nights} loops={loops} values={allValues} quadrants={quadrants} onSelect={setDay} />
+        </section>
+      ) : (
       <section aria-labelledby="month-h" className="-mt-4">
         <div className="flex items-center justify-between">
           <button type="button" className="flex h-11 w-11 items-center justify-center rounded-full text-muted transition-colors duration-calm hover:text-ink disabled:opacity-30" onClick={() => go(-1)} disabled={month <= firstMonth} aria-label={`Previous month, ${monthName(shiftMonth(month, -1))}`}>
@@ -60,7 +76,7 @@ export default function TidePage() {
         {/* the tide line: its tick sits at the share of the month's days practiced */}
         <HorizonLine key={month} className="mt-3" tick={sum.of ? sum.practiced / sum.of : 0} label={`Tide line: ${sum.practiced} of ${sum.of} days`} />
         <div className="fade-in mt-3" key={`cal-${month}`}>
-          <MonthCalendar month={month} byDate={byDate} quadrants={quadrants} today={today} onSelect={setDay} onSwipe={go} />
+          <MonthCalendar month={month} byDate={byDate} quadrants={quadrants} today={today} onSelect={setDay} onSwipe={go} nights={nightDates} />
         </div>
         <details className="mt-3">
           <summary className="min-h-[44px] cursor-pointer py-2 text-sm text-muted">What the dots mean</summary>
@@ -68,6 +84,7 @@ export default function TidePage() {
         </details>
         <Link href={`/tide/report?m=${month}`} className="mt-2 inline-block text-[15px] text-brass-ink underline underline-offset-4">{monthName(month)} Tide Report</Link>
       </section>
+      )}
 
       <section aria-labelledby="values-h">
         <h2 id="values-h" className="font-serif text-xl">Your values</h2>
@@ -135,7 +152,7 @@ export default function TidePage() {
       </section>
 
       <Sheet open={!!day} onClose={() => setDay(null)} title={day ? formatLong(day) : ""}>
-        {day && <DayDetail date={day} checkin={byDate.get(day)} q={quadrants.get(day)} entries={entries.filter((e) => e.localDate === day)} values={allValues} />}
+        {day && <DayDetail date={day} checkin={byDate.get(day)} q={quadrants.get(day)} entries={entries.filter((e) => e.localDate === day)} values={allValues} night={nights.find((n) => n.localDate === day)} loops={loops.filter((l) => l.localDate === day)} />}
       </Sheet>
     </div>
   );

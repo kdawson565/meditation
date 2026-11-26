@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { useCheckins, useEntries, useValues } from "@/lib/hooks";
+import { useCheckins, useEntries, useNights, useValues } from "@/lib/hooks";
 import { formatShort, todayStr } from "@/lib/dates";
 import { midlines } from "@/lib/quadrant";
 import { monthName, monthOf, quadrantsByDate, summarizeMonth } from "@/lib/tide";
@@ -23,11 +23,12 @@ function Report() {
   const checkins = useCheckins();
   const entries = useEntries();
   const allValues = useValues();
+  const nights = useNights();
   const [withWords, setWithWords] = useState(false);
   const byDate = useMemo(() => new Map((checkins ?? []).map((c) => [c.localDate, c])), [checkins]);
   const quadrants = useMemo(() => quadrantsByDate(checkins ?? []), [checkins]);
-  if (!checkins || !entries || !allValues) return <div aria-busy="true" />;
-  const s = summarizeMonth(month, checkins, entries, allValues, today);
+  if (!checkins || !entries || !allValues || !nights) return <div aria-busy="true" />;
+  const s = summarizeMonth(month, checkins, entries, allValues, today, nights);
   const f = (n: number | null) => (n == null ? "–" : n.toFixed(1));
   const title = monthName(month, true);
 
@@ -67,7 +68,7 @@ function Report() {
         <div className="space-y-8 print:space-y-4">
         <section aria-labelledby="r-cal" className="card">
           <h2 id="r-cal" className="font-serif text-xl">Day by day</h2>
-          <div className="mt-3"><MonthCalendar month={month} byDate={byDate} quadrants={quadrants} today={today} /></div>
+          <div className="mt-3"><MonthCalendar month={month} byDate={byDate} quadrants={quadrants} today={today} nights={new Set(nights.map((n) => n.localDate))} /></div>
           <TideLegend className="mt-3 print:grid-cols-2 print:gap-y-0 print:text-xs" />
         </section>
 

@@ -24,6 +24,9 @@ export async function exportJSON() {
       values: values.map(strip),
       // the cards themselves live in the app; the export carries each saved card's full text so it stands alone
       // what the AI wrote: Bearings, Ask Ballast sessions, season reviews (weekly reflections are above)
+      // the Night ritual: evenings by date, and the shutdown lists
+      nights: (await db.nights.orderBy("localDate").toArray()).map(strip),
+      loops: (await db.loops.toArray()).filter((l) => !l.deletedAt).map(strip),
       aiOutputs: (await db.aiOutputs.toArray()).filter((o) => !o.deletedAt).map(strip),
       savedCards: (await db.savedCards.toArray()).filter((c) => !c.deletedAt).map((c) => ({ ...strip(c), card: cardById(c.id) ?? null })),
     },
@@ -56,11 +59,27 @@ export async function exportMarkdown() {
     out.push("");
   }
   const vName = (id?: string) => (id === "unsure" ? "Not sure" : values.find((v) => v.id === id)?.name);
-  const daysWithValue = [...checkins].filter((c) => c.floorValueId || c.evidence).sort((a, b) => (a.localDate < b.localDate ? 1 : -1));
+  const daysWithValue = [...checkins].filter((c) => c.floorValueId || c.dayValue || c.evidence).sort((a, b) => (a.localDate < b.localDate ? 1 : -1));
   if (daysWithValue.length) {
     out.push("## Values carried", "");
-    for (const c of daysWithValue) out.push(`- ${formatFull(c.localDate)}: ${vName(c.floorValueId) ?? "a value"}${c.evidence ? `. ${c.evidence}` : ""}`);
+    for (const c of daysWithValue) out.push(`- ${formatFull(c.localDate)}: ${vName(c.floorValueId) ?? c.dayValue ?? "a value"}${c.evidence ? `. ${c.evidence}` : ""}`);
     out.push("");
+  }
+  const nights = (await db.nights.toArray()).sort((a, b) => (a.localDate < b.localDate ? 1 : -1));
+  const loops = (await db.loops.toArray()).filter((l) => !l.deletedAt);
+  const evenings = [...new Set([...nights.map((n) => n.localDate), ...loops.map((l) => l.localDate)])].sort().reverse();
+  if (evenings.length) {
+    out.push("## Evenings", "");
+    for (const d of evenings) {
+      const n = nights.find((x) => x.localDate === d);
+      const ls = loops.filter((l) => l.localDate === d).sort((a, b) => a.position - b.position);
+      out.push(`### ${formatFull(d)}`, "");
+      if (ls.length) out.push("**Shutdown list**", "", ...ls.map((l) => `- [${l.doneOn ? "x" : " "}] ${l.text}${l.firstMove ? ` (first move: ${l.firstMove})` : ""}`), "");
+      const wins = n?.wins.filter((w) => w.trim()) ?? [];
+      if (wins.length) out.push("**Wins**", "", ...wins.map((w) => `- ${w}`), "");
+      if (n?.connection.trim()) out.push(`**Connection:** ${n.connection}`, "");
+      if (n?.drift.trim()) out.push(`**Where I drifted:** ${n.drift}`, "");
+    }
   }
   out.push("## Entries", "");
   for (const e of live) {

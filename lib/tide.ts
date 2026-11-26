@@ -1,4 +1,4 @@
-import type { Checkin, Entry, Value } from "./types";
+import type { Checkin, Entry, Night, Value } from "./types";
 import { addDays, daysBetween, daysInMonth, formatShort, parseDate } from "./dates";
 import { midlines, quadrantOf, QUADRANT_INFO, type Quadrant } from "./quadrant";
 import { livedValue } from "./values";
@@ -51,7 +51,12 @@ export interface MonthSummary {
   evidence: { date: string; value?: string; text: string }[];
 }
 
-export function summarizeMonth(month: string, checkins: Checkin[], entries: Entry[], allValues: Value[], today: string): MonthSummary {
+/** Days practiced: a morning check-in or an evening, counted once. Never a streak. */
+export function practicedDates(checkins: Checkin[], nights: Night[] = []) {
+  return new Set([...checkins.map((c) => c.localDate), ...nights.map((n) => n.localDate)]);
+}
+
+export function summarizeMonth(month: string, checkins: Checkin[], entries: Entry[], allValues: Value[], today: string, nights: Night[] = []): MonthSummary {
   const days = checkins.filter((c) => monthOf(c.localDate) === month);
   const q = quadrantsByDate(checkins);
   const counts: Record<Quadrant, number> = { ballast: 0, grind: 0, harbor: 0, fog: 0 };
@@ -62,7 +67,7 @@ export function summarizeMonth(month: string, checkins: Checkin[], entries: Entr
   const sails = entries.filter((e) => monthOf(e.localDate) === month && e.sail && e.sailResult);
   const isCurrent = month === monthOf(today);
   return {
-    month, days, practiced: new Set(days.map((c) => c.localDate)).size,
+    month, days, practiced: [...practicedDates(checkins, nights)].filter((d) => monthOf(d) === month).length,
     of: isCurrent ? Number(today.slice(8, 10)) : daysInMonth(`${month}-01`),
     drive: avg(days.map((c) => c.drive)), peace: avg(days.map((c) => c.peace)), voice: avg(days.filter((c) => c.voice != null).map((c) => c.voice!)),
     counts,

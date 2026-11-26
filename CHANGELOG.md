@@ -1,5 +1,29 @@
 # Changelog
 
+## Morning and Night rituals (2026-11-25)
+
+### Morning: the existing check-in, extended
+- **Today's value:** chips for your core values, or five starter words if you haven't chosen any (Present, Generous, Steady, Brave, Patient), plus **Other…** for a word that's just for today. A word for the day is stored on the check-in (`dayValue`).
+- **One thing that matters today:** the Sail, relabeled. It's still one line, still checked the next morning ("Yesterday's one thing"). The old free-text Floor field for people without values is gone; today's value covers it.
+- **From last night:** last night's shutdown list, each item with its first move, at the top of Today. Check items off; anything left stays with last night and doesn't carry further.
+
+### Night (new, opens at 6pm until the 4am rollover)
+- `/today/night`, reached from an **Evening** card on Today. It's one screen, everything optional, and it saves as you go:
+  - **Shutdown list:** open loops, each with an optional first move tomorrow.
+  - **Three wins.**
+  - **One connection.**
+  - **Values reflection:** this morning's value. "Where did I live it?" fills the existing evidence line, so it still feeds the calendar rings, the values panel and the AI. "Where did I drift?" is new.
+- It replaces the old 5pm evening line. The morning no longer asks about yesterday's value if last night's evening was closed.
+
+### History and consistency
+- **Days practiced:** a morning *or* an evening counts, once per day, on Today, Tide and the Tide Report. Still never a streak.
+- **Tide** gets a **Calendar / Days** toggle. Days is a scrolling list of every day, newest first. Evening-only days show a small open circle on the calendar. The day sheet shows the evening.
+
+### Data
+- New tables `nights` (one per date, id `night-YYYY-MM-DD`) and `loops`, plus `checkins.day_value`, in migration `0011_morning_night.sql`. All of it syncs, is included in both exports, and is deleted with your data.
+- Night entries are not sent to the AI.
+- Sample data adds evenings for about half of the last two months, two evening-only days, and last night's shutdown list.
+
 ## Unreleased: redesign, Tide calendar, Library, grounded AI (2026-11-06)
 
 Built in five phases. Nothing here is deployed yet; migrations `0009` and `0010` must be applied when it ships.
