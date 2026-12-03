@@ -110,3 +110,15 @@ These set how every AI answer sounds. Read them as copy: they're the house style
 | Tabs: "Today", "Tide", "Map", "Library" · "You" (icon, top right; spoken as "You: values, ledger, thanks, reflection and settings") | `components/Shell.tsx` |
 | You page groups: "Your practice", "Wants and people", "Settings" | `app/(app)/you/page.tsx:15` |
 | Tide placeholder copy is gone; Library placeholder copy is gone. | |
+
+## 10. Quote bank (2026-12-02)
+
+| Copy | Where |
+|---|---|
+| A quote: “{text}” with "{Author}" below. An idea: {text} with "After {Author}" below | `components/QuoteBits.tsx` |
+| Source sheet: "Source" · "{Author}, {source}" · "Exact words, from the source above." / "An idea from {Author}, in Ballast's words. Not a quotation, and not an endorsement." · "Not yet checked against the source." (unconfirmed entries only) | `components/QuoteBits.tsx` |
+| Onboarding: "{13} voices, all in the room" · "Ballast weaves these thinkers into your practice: their exact words where the source is checked, in quotation marks, and otherwise their ideas in Ballast's words, marked as ideas." | `app/onboarding/page.tsx:98` |
+| Settings: "All {13} are woven into your practice. Exact words are in quotation marks with their source; everything else is marked as an idea, in Ballast's words." | `app/(app)/settings/page.tsx:128` |
+| AI explainer: "Now and then it may point to a line from Ballast's quote bank; the line is shown from the bank, never written by the AI." | `components/AiExplainer.tsx:5` |
+| On-device weekly reflection: "An idea from {Author}: {text}" (was "In the spirit of…") | `lib/reflect.ts` |
+| **Decide:** the 37 unconfirmed entries and their sources | [QUOTES-REVIEW.md](QUOTES-REVIEW.md) |

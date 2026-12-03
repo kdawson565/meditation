@@ -1,7 +1,7 @@
 import { db } from "./db";
 import { supabase } from "./supabase";
 import type { Table } from "dexie";
-import type { AiOutput, Audit, Checkin, Loop, Night, Entry, LedgerItem, Profile, Reflection, SavedCard, Thank, Value } from "./types";
+import type { AiOutput, Audit, Checkin, Loop, Night, QuoteView, Entry, LedgerItem, Profile, Reflection, SavedCard, Thank, Value } from "./types";
 
 /**
  * Local-first sync. Everything is written to IndexedDB first (so the ritual works offline),
@@ -60,6 +60,11 @@ const phase2: Mapper<any>[] = [ // eslint-disable-line @typescript-eslint/no-exp
     name: "loops", table: db.loops,
     toRow: (x: Loop, u) => ({ id: x.id, user_id: u, local_date: x.localDate, text: x.text, first_move: x.firstMove ?? null, done_on: x.doneOn ?? null, position: x.position, created_at: x.createdAt, updated_at: x.updatedAt, deleted_at: x.deletedAt ?? null }),
     fromRow: (r): Loop => ({ id: r.id, localDate: r.local_date, text: r.text, firstMove: r.first_move ?? undefined, doneOn: r.done_on ?? undefined, position: r.position ?? 0, createdAt: r.created_at, updatedAt: r.updated_at, deletedAt: r.deleted_at ?? undefined, dirty: 0 }),
+  },
+  {
+    name: "quote_views", table: db.quoteViews, conflict: "user_id,id",
+    toRow: (x: QuoteView, u) => ({ id: x.id, user_id: u, local_date: x.localDate, quote_id: x.quoteId, practice_id: x.practiceId, created_at: x.createdAt, updated_at: x.updatedAt }),
+    fromRow: (r): QuoteView => ({ id: r.id, localDate: r.local_date, quoteId: r.quote_id, practiceId: r.practice_id, createdAt: r.created_at, updatedAt: r.updated_at, dirty: 0 }),
   },
   {
     name: "ai_outputs", table: db.aiOutputs, conflict: "user_id,id",

@@ -3,7 +3,7 @@ import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { createClient } from "@supabase/supabase-js";
 import type { z } from "zod";
 import { CARDS, type Card } from "./library";
-import { LENSES } from "./lenses";
+import { AUTHORS } from "./quotes";
 
 // Server-only. The Anthropic key never reaches the client.
 // Sonnet 5.5 with thinking off and low effort: these are short, voice-sensitive writing tasks.
@@ -109,7 +109,7 @@ export function renderCards(cards: Card[]) {
 }
 
 // Every thinker named anywhere in the app. If one shows up in an AI answer, the answer is dropped.
-const THINKERS = [...new Set([...CARDS.flatMap((c) => c.influences), ...LENSES.map((l) => l.name)])];
+const THINKERS = [...new Set([...CARDS.flatMap((c) => c.influences), ...AUTHORS.map((a) => a.name)])];
 export function namesAThinker(text: string) {
   return THINKERS.find((n) => {
     const last = n.split(" ").pop()!;

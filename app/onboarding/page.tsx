@@ -7,6 +7,7 @@ import Link from "next/link";
 import { saveProfile, saveValues, emptyEnough } from "@/lib/store";
 import ValuesSetup, { type ChosenValue } from "@/components/ValuesSetup";
 import { loadSample } from "@/lib/seed";
+import { AUTHORS } from "@/lib/quotes";
 import LensPicker from "@/components/LensPicker";
 import Logo from "@/components/Logo";
 import { cloudConfigured } from "@/lib/supabase";
@@ -95,8 +96,8 @@ export default function Onboarding() {
         )}
         {step === 4 && (
           <>
-            <h1 className="font-serif text-3xl">Eleven voices, all in the room</h1>
-            <p className="mt-3 text-muted">Ballast weaves short ideas from all of these thinkers into your practice, always in its own words and never as a quotation. Anyone you'd like to hear from more often? Tap as many as you like. Optional, and you can change it any time.</p>
+            <h1 className="font-serif text-3xl">{AUTHORS.length} voices, all in the room</h1>
+            <p className="mt-3 text-muted">Ballast weaves these thinkers into your practice: their exact words where the source is checked, in quotation marks, and otherwise their ideas in Ballast's words, marked as ideas. Anyone you'd like to hear from more often? Tap as many as you like. Optional, and you can change it any time.</p>
             <div className="mt-6"><LensPicker value={lenses} onChange={setLenses} /></div>
             <Next onClick={() => setStep(5)} label="Continue" />
           </>

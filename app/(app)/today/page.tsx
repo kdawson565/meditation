@@ -8,7 +8,7 @@ import { PRACTICES, availablePractices } from "@/lib/practices";
 import { midlines, quadrantOf } from "@/lib/quadrant";
 import { suggestPractice } from "@/lib/selection";
 import { pickResurfacing, type Resurfacing } from "@/lib/resurface";
-import { saveAiOutput, saveCheckin, saveEntry, setAfter, setDayValues, setSailAdvocate, setSailResult } from "@/lib/store";
+import { recordBearingQuote, saveAiOutput, saveCheckin, saveEntry, setAfter, setDayValues, setSailAdvocate, setSailResult } from "@/lib/store";
 import { coreValues, dayValueOf, isEvening, unsureSails } from "@/lib/values";
 import { DayValuePicker, EvidenceCard, ValueChips, ValuesInvite } from "@/components/ValueBits";
 import { EveningCard, LoopsCarry } from "@/components/NightBits";
@@ -21,7 +21,7 @@ import HorizonLine from "@/components/HorizonLine";
 import Bearing from "@/components/Bearing";
 import ResurfacedCard from "@/components/ResurfacedCard";
 import Nudges from "@/components/Nudges";
-import LensIdea from "@/components/LensIdea";
+import { QuoteOfDay } from "@/components/QuoteBits";
 import { callAI } from "@/lib/ai-client";
 import { practiceInsights } from "@/lib/insights";
 import { suggestsDistress } from "@/lib/safety";
@@ -135,6 +135,9 @@ export default function TodayPage() {
   const base = aiPick ?? suggestion;
   const activePractice = practice ?? base?.practice ?? "past_self";
   const p = PRACTICES[activePractice];
+  // for the quote bank: today's value by name, and where the dials put today
+  const todayValueName = (floorValueId ? allValues?.find((v) => v.id === floorValueId)?.name : undefined) ?? dayValue;
+  const todayQuadrant = drive != null && peace != null ? quadrantOf(drive, peace, mid) : undefined;
 
   const monthPrefix = today.slice(0, 7);
   // a morning or an evening counts, once per day
@@ -220,15 +223,21 @@ export default function TodayPage() {
     if (await db.aiOutputs.get(id)) return;
     const weekAgo = addDays(today, -7);
     const recentlyShown = (await db.aiOutputs.where("kind").equals("bearing").toArray()).filter((o) => o.id >= `bearing-${weekAgo}`).flatMap((o) => o.cardIds);
-    const r = await callAI<{ text: string; cardIds: string[] }>("/api/ai/bearing", {
+    // quotes seen in the last 21 days (today's included), so the Bearing never points to one again
+    const recentQuotes = (await db.quoteViews.where("localDate").aboveOrEqual(addDays(today, -20)).toArray()).map((v) => v.quoteId);
+    const r = await callAI<{ text: string; cardIds: string[]; quoteId?: string }>("/api/ai/bearing", {
       date: today,
       floor: floor ? { name: floor.name, definition: floor.definition } : undefined,
       values: values.map((v) => ({ name: v.name, definition: v.definition })),
       quadrant: quadrantOf(drive!, peace!, mid),
       recentPractices: entries!.filter((e) => e.localDate >= weekAgo).map((e) => e.practice),
       recentlyShown,
+      recentQuotes,
     });
-    if (r.ok) await saveAiOutput({ id, kind: "bearing", body: r.data.text, cardIds: r.data.cardIds });
+    if (r.ok) {
+      await saveAiOutput({ id, kind: "bearing", body: r.data.text, cardIds: r.data.cardIds, data: r.data.quoteId ? { quoteId: r.data.quoteId } : undefined });
+      if (r.data.quoteId) await recordBearingQuote(today, r.data.quoteId);
+    }
   }
 
   async function begin() {
@@ -330,7 +339,6 @@ export default function TodayPage() {
         )}
         {isEvening() && <EveningCard today={today} />}
         {resurfaced && <ResurfacedCard r={resurfaced} />}
-        <LensIdea lenses={profile.lenses} practice={p.id} seed={today} offset={1} variant="card" />
         {checkinId && (
           <div className="space-y-5 rounded-2xl border border-line p-5">
             <p className="text-[15px]">If you like, rate them once more. This is how Ballast learns which practices settle you without dulling your edge.</p>
@@ -430,7 +438,7 @@ export default function TodayPage() {
           <h1 className="mt-1 font-serif text-3xl">{p.title}</h1>
           <p className="mt-3 font-serif text-xl leading-relaxed">{p.prompt}</p>
           {base && !practice && <p className="mt-3 text-[15px] text-muted">{base.reason}{aiPick && <span className="mt-1 block text-xs">Picked by Claude from your recent dials and practice history. No journal text was sent.</span>}</p>}
-          <div className="mt-4"><LensIdea lenses={profile.lenses} practice={p.id} seed={today} /></div>
+          <div className="mt-4"><QuoteOfDay today={today} practice={p.id} value={todayValueName} quadrant={todayQuadrant} favorites={profile.lenses} /></div>
           <button className="btn-quiet -ml-3 mt-1 rounded-full text-sm" onClick={() => setChoosing((c) => !c)} aria-expanded={choosing}>
             {choosing ? "Keep this one" : "Choose another"}
           </button>

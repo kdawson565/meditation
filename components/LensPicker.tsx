@@ -1,5 +1,5 @@
 "use client";
-import { LENSES } from "@/lib/lenses";
+import { AUTHORS } from "@/lib/quotes";
 
 /** Every thinker is already woven in. This only marks favorites, who come up more often. No limit. */
 export default function LensPicker({ value, onChange }: { value: string[]; onChange: (ids: string[]) => void }) {
@@ -8,7 +8,7 @@ export default function LensPicker({ value, onChange }: { value: string[]; onCha
     <div>
       <p className="mb-3 text-sm text-muted" aria-live="polite">{value.length ? `${value.length} favorite${value.length === 1 ? "" : "s"}` : "No favorites. Everyone gets an equal turn."}</p>
       <ul className="grid gap-2">
-        {LENSES.map((l) => {
+        {AUTHORS.map((l) => {
           const on = value.includes(l.id);
           return (
             <li key={l.id}>

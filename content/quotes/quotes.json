@@ -1,0 +1,1283 @@
+{
+  "_note": "Ballast's quote bank. kind 'quote' = exact words, shown in quotation marks. kind 'idea' = Ballast's paraphrase, never in quotation marks. Never generate or edit a quote; add entries by hand. verified: true only for the owner's bank and entries the owner adds and marks. npm run library checks every rule.",
+  "authors": [
+    {
+      "id": "twain",
+      "name": "Mark Twain",
+      "tradition": "American humorist",
+      "blurb": "Wit with a hard, honest edge",
+      "idea_only": false
+    },
+    {
+      "id": "buffett",
+      "name": "Warren Buffett",
+      "tradition": "Investor",
+      "blurb": "Value, an inner scorecard, and the long game",
+      "idea_only": true
+    },
+    {
+      "id": "marcus",
+      "name": "Marcus Aurelius",
+      "tradition": "Stoicism",
+      "blurb": "An emperor's notes to himself on staying steady",
+      "idea_only": false
+    },
+    {
+      "id": "seneca",
+      "name": "Seneca",
+      "tradition": "Stoicism",
+      "blurb": "A rich, busy man's letters on using time well",
+      "idea_only": false
+    },
+    {
+      "id": "epictetus",
+      "name": "Epictetus",
+      "tradition": "Stoicism",
+      "blurb": "A former slave on what is and isn't yours to control",
+      "idea_only": false
+    },
+    {
+      "id": "thoreau",
+      "name": "Henry David Thoreau",
+      "tradition": "Transcendentalism",
+      "blurb": "Deliberate living and the true price of things",
+      "idea_only": false
+    },
+    {
+      "id": "laozi",
+      "name": "Lao Tzu",
+      "tradition": "Taoism",
+      "blurb": "The way of water, emptiness and enough",
+      "idea_only": false
+    },
+    {
+      "id": "epicurus",
+      "name": "Epicurus",
+      "tradition": "Epicureanism",
+      "blurb": "Friendship, simple pleasures, and remembering what you wanted",
+      "idea_only": false
+    },
+    {
+      "id": "watts",
+      "name": "Alan Watts",
+      "tradition": "Zen & Taoism for the West",
+      "blurb": "Life as a dance, not a destination",
+      "idea_only": true
+    },
+    {
+      "id": "thich",
+      "name": "Thich Nhat Hanh",
+      "tradition": "Zen Buddhism",
+      "blurb": "Peace as something you practise on ordinary days",
+      "idea_only": true
+    },
+    {
+      "id": "zhuangzi",
+      "name": "Zhuangzi",
+      "tradition": "Taoism",
+      "blurb": "Playful, skilled, and slow to take itself seriously",
+      "idea_only": false
+    },
+    {
+      "id": "frankl",
+      "name": "Viktor Frankl",
+      "tradition": "Logotherapy",
+      "blurb": "Meaning as the engine, even under pressure",
+      "idea_only": true
+    },
+    {
+      "id": "naval",
+      "name": "Naval Ravikant",
+      "tradition": "Modern founder-philosopher",
+      "blurb": "Wanting well: few desires, long games",
+      "idea_only": true
+    }
+  ],
+  "entries": [
+    {
+      "id": "twain-courage",
+      "kind": "quote",
+      "author": "twain",
+      "text": "Courage is resistance to fear, mastery of fear—not absence of fear.",
+      "source": "Pudd'nhead Wilson, 1894",
+      "values": [
+        "Courage"
+      ],
+      "themes": [],
+      "quadrants": [
+        "grind",
+        "fog"
+      ],
+      "lesson_ids": [
+        "future_pull",
+        "grind",
+        "held_value",
+        "evidence_file"
+      ],
+      "verified": true
+    },
+    {
+      "id": "twain-habit",
+      "kind": "quote",
+      "author": "twain",
+      "text": "Habit is habit, and not to be flung out of the window by any man, but coaxed down-stairs a step at a time.",
+      "source": "Pudd'nhead Wilson, 1894",
+      "values": [
+        "Discipline",
+        "Growth"
+      ],
+      "themes": [],
+      "quadrants": [
+        "fog",
+        "harbor"
+      ],
+      "lesson_ids": [
+        "one_move",
+        "self_friend",
+        "short_day",
+        "drift_check"
+      ],
+      "verified": true
+    },
+    {
+      "id": "twain-undertaker",
+      "kind": "quote",
+      "author": "twain",
+      "text": "Let us endeavor so to live that when we come to die even the undertaker will be sorry.",
+      "source": "Pudd'nhead Wilson, 1894",
+      "values": [
+        "Legacy",
+        "Kindness"
+      ],
+      "themes": [],
+      "quadrants": [
+        "harbor",
+        "ballast"
+      ],
+      "lesson_ids": [
+        "counted_days",
+        "lived_value"
+      ],
+      "verified": true
+    },
+    {
+      "id": "twain-truth",
+      "kind": "quote",
+      "author": "twain",
+      "text": "If you tell the truth you don't have to remember anything.",
+      "source": "Notebook, 1894",
+      "values": [
+        "Integrity",
+        "Honesty"
+      ],
+      "themes": [],
+      "quadrants": [
+        "ballast"
+      ],
+      "lesson_ids": [
+        "values_not_outcomes",
+        "values_conflict"
+      ],
+      "verified": true
+    },
+    {
+      "id": "twain-do-right",
+      "kind": "quote",
+      "author": "twain",
+      "text": "Always do right. This will gratify some people and astonish the rest.",
+      "source": "Note to a young people's society, Brooklyn, 1901",
+      "values": [
+        "Integrity"
+      ],
+      "themes": [],
+      "quadrants": [
+        "ballast",
+        "grind"
+      ],
+      "lesson_ids": [
+        "values_not_outcomes",
+        "held_value"
+      ],
+      "verified": true
+    },
+    {
+      "id": "twain-joy",
+      "kind": "quote",
+      "author": "twain",
+      "text": "Grief can take care of itself, but to get the full value of a joy you must have somebody to divide it with.",
+      "source": "Following the Equator, 1897",
+      "values": [
+        "Family",
+        "Gratitude",
+        "Presence"
+      ],
+      "themes": [],
+      "quadrants": [
+        "harbor",
+        "ballast"
+      ],
+      "lesson_ids": [
+        "win_thank",
+        "invisible_chain",
+        "lived_value"
+      ],
+      "verified": true
+    },
+    {
+      "id": "twain-crank",
+      "kind": "quote",
+      "author": "twain",
+      "text": "The man with a new idea is a crank until the idea succeeds.",
+      "source": "Following the Equator, 1897",
+      "values": [
+        "Courage",
+        "Growth",
+        "Craft"
+      ],
+      "themes": [],
+      "quadrants": [
+        "grind"
+      ],
+      "lesson_ids": [
+        "future_pull",
+        "grind",
+        "whose_hunger"
+      ],
+      "verified": true
+    },
+    {
+      "id": "twain-illusions",
+      "kind": "quote",
+      "author": "twain",
+      "text": "Don't part with your illusions. When they are gone you may still exist, but you have ceased to live.",
+      "source": "Following the Equator, 1897",
+      "values": [
+        "Adventure",
+        "Curiosity"
+      ],
+      "themes": [],
+      "quadrants": [
+        "fog"
+      ],
+      "lesson_ids": [
+        "future_pull",
+        "play"
+      ],
+      "verified": true
+    },
+    {
+      "id": "buffett-price-value",
+      "kind": "idea",
+      "author": "buffett",
+      "text": "Price is what something costs. Value is what it's worth to you. Know which one you're chasing.",
+      "source": "2008 Berkshire Hathaway shareholder letter",
+      "values": [],
+      "themes": [
+        "values",
+        "enough"
+      ],
+      "quadrants": [
+        "grind",
+        "ballast"
+      ],
+      "lesson_ids": [
+        "whose_hunger",
+        "past_self"
+      ],
+      "verified": true
+    },
+    {
+      "id": "buffett-inner-scorecard",
+      "kind": "idea",
+      "author": "buffett",
+      "text": "Keep an inner scorecard. Judge yourself by your own standards, not by how the world keeps score.",
+      "source": "As reported in Alice Schroeder, The Snowball, 2008",
+      "values": [
+        "Integrity",
+        "Freedom"
+      ],
+      "themes": [],
+      "quadrants": [
+        "grind"
+      ],
+      "lesson_ids": [
+        "whose_hunger",
+        "use_name",
+        "advocate_reply"
+      ],
+      "verified": true
+    },
+    {
+      "id": "buffett-circle",
+      "kind": "idea",
+      "author": "buffett",
+      "text": "Know the edges of your competence. Strength comes from knowing where the boundary is, not from how big the circle is.",
+      "source": "1996 Berkshire Hathaway shareholder letter",
+      "values": [
+        "Humility",
+        "Craft"
+      ],
+      "themes": [],
+      "quadrants": [
+        "grind",
+        "fog"
+      ],
+      "lesson_ids": [
+        "control",
+        "one_move"
+      ],
+      "verified": true
+    },
+    {
+      "id": "buffett-love",
+      "kind": "idea",
+      "author": "buffett",
+      "text": "In the end, success is whether the people you hope will love you actually do.",
+      "source": "As reported in Alice Schroeder, The Snowball, 2008",
+      "values": [
+        "Family",
+        "Legacy"
+      ],
+      "themes": [],
+      "quadrants": [
+        "grind"
+      ],
+      "lesson_ids": [
+        "grind",
+        "values_conflict",
+        "counted_days"
+      ],
+      "verified": true
+    },
+    {
+      "id": "buffett-integrity",
+      "kind": "idea",
+      "author": "buffett",
+      "text": "Integrity comes first. Intelligence and energy without it can do more harm than good.",
+      "source": "Buffett's talks on hiring, widely reported (source to confirm)",
+      "values": [
+        "Integrity"
+      ],
+      "themes": [],
+      "quadrants": [
+        "grind",
+        "ballast"
+      ],
+      "lesson_ids": [
+        "values_not_outcomes"
+      ],
+      "verified": false
+    },
+    {
+      "id": "marcus-what-thou-hast",
+      "kind": "quote",
+      "author": "marcus",
+      "text": "Think not so much of what thou hast not as of what thou hast: but of the things which thou hast select the best, and then reflect how eagerly they would have been sought, if thou hadst them not.",
+      "source": "Meditations VII.27, George Long translation",
+      "values": [
+        "Gratitude"
+      ],
+      "themes": [
+        "enough"
+      ],
+      "quadrants": [
+        "grind",
+        "harbor"
+      ],
+      "lesson_ids": [
+        "mental_subtraction",
+        "past_self",
+        "enough_line"
+      ],
+      "verified": true
+    },
+    {
+      "id": "marcus-be-such",
+      "kind": "quote",
+      "author": "marcus",
+      "text": "No longer talk at all about the kind of man that a good man ought to be, but be such.",
+      "source": "Meditations X.16, George Long translation",
+      "values": [
+        "Integrity",
+        "Discipline"
+      ],
+      "themes": [],
+      "quadrants": [
+        "harbor",
+        "fog"
+      ],
+      "lesson_ids": [
+        "one_move",
+        "lived_value",
+        "drift_check"
+      ],
+      "verified": true
+    },
+    {
+      "id": "seneca-craves",
+      "kind": "quote",
+      "author": "seneca",
+      "text": "It is not the man who has too little, but the man who craves more, that is poor.",
+      "source": "Moral Letters to Lucilius, Letter 2, Richard M. Gummere translation",
+      "values": [
+        "Peace"
+      ],
+      "themes": [
+        "enough"
+      ],
+      "quadrants": [
+        "grind"
+      ],
+      "lesson_ids": [
+        "enough_line",
+        "whose_hunger",
+        "past_self"
+      ],
+      "verified": true
+    },
+    {
+      "id": "seneca-time",
+      "kind": "quote",
+      "author": "seneca",
+      "text": "Nothing, Lucilius, is ours, except time.",
+      "source": "Moral Letters to Lucilius, Letter 1, Richard M. Gummere translation",
+      "values": [
+        "Presence",
+        "Family"
+      ],
+      "themes": [],
+      "quadrants": [
+        "grind",
+        "harbor"
+      ],
+      "lesson_ids": [
+        "counted_days",
+        "drift_check",
+        "mental_subtraction"
+      ],
+      "verified": true
+    },
+    {
+      "id": "epictetus-opinions",
+      "kind": "quote",
+      "author": "epictetus",
+      "text": "Men are disturbed not by the things which happen, but by the opinions about the things.",
+      "source": "Enchiridion 5, George Long translation",
+      "values": [
+        "Peace"
+      ],
+      "themes": [
+        "voice"
+      ],
+      "quadrants": [
+        "grind",
+        "fog"
+      ],
+      "lesson_ids": [
+        "advocate_reply",
+        "control",
+        "self_friend"
+      ],
+      "verified": true
+    },
+    {
+      "id": "thoreau-cost",
+      "kind": "quote",
+      "author": "thoreau",
+      "text": "The cost of a thing is the amount of what I will call life which is required to be exchanged for it, immediately or in the long run.",
+      "source": "Walden, 1854",
+      "values": [
+        "Freedom"
+      ],
+      "themes": [
+        "enough"
+      ],
+      "quadrants": [
+        "grind"
+      ],
+      "lesson_ids": [
+        "enough_line"
+      ],
+      "verified": true
+    },
+    {
+      "id": "thoreau-simplify",
+      "kind": "quote",
+      "author": "thoreau",
+      "text": "Our life is frittered away by detail. ... Simplify, simplify.",
+      "source": "Walden, 1854",
+      "values": [
+        "Presence",
+        "Peace"
+      ],
+      "themes": [],
+      "quadrants": [
+        "grind",
+        "fog"
+      ],
+      "lesson_ids": [
+        "short_day",
+        "one_move",
+        "play"
+      ],
+      "verified": true
+    },
+    {
+      "id": "laozi-satisfied",
+      "kind": "quote",
+      "author": "laozi",
+      "text": "He who is satisfied with his lot is rich; he who goes on acting with energy has a (firm) will.",
+      "source": "Tao Te Ching, chapter 33, James Legge translation, 1891",
+      "values": [
+        "Discipline"
+      ],
+      "themes": [
+        "enough"
+      ],
+      "quadrants": [
+        "ballast",
+        "grind"
+      ],
+      "lesson_ids": [
+        "enough_line",
+        "grind"
+      ],
+      "verified": true
+    },
+    {
+      "id": "epicurus-hoped-for",
+      "kind": "idea",
+      "author": "epicurus",
+      "text": "Don't spoil what you have by wanting what you don't. What you have now was once something you only hoped for.",
+      "source": "Vatican Sayings 35",
+      "values": [
+        "Gratitude"
+      ],
+      "themes": [
+        "enough"
+      ],
+      "quadrants": [
+        "grind",
+        "harbor"
+      ],
+      "lesson_ids": [
+        "past_self",
+        "mental_subtraction"
+      ],
+      "verified": true
+    },
+    {
+      "id": "watts-final-chord",
+      "kind": "idea",
+      "author": "watts",
+      "text": "Nobody plays music to reach the final chord. If the point of life were the arrival, we'd have no reason to sing along the way.",
+      "source": "Alan Watts, recorded lectures (1960s)",
+      "values": [
+        "Joy",
+        "Presence"
+      ],
+      "themes": [],
+      "quadrants": [
+        "grind",
+        "ballast"
+      ],
+      "lesson_ids": [
+        "play",
+        "grind"
+      ],
+      "verified": false
+    },
+    {
+      "id": "watts-stepping-stone",
+      "kind": "idea",
+      "author": "watts",
+      "text": "We keep treating the present as a stepping stone to a future that, once it arrives, becomes just another present we rush through.",
+      "source": "The Wisdom of Insecurity, 1951",
+      "values": [
+        "Presence"
+      ],
+      "themes": [
+        "enough"
+      ],
+      "quadrants": [
+        "grind"
+      ],
+      "lesson_ids": [
+        "counted_days"
+      ],
+      "verified": false
+    },
+    {
+      "id": "watts-security",
+      "kind": "idea",
+      "author": "watts",
+      "text": "Gripping at security tends to make us feel less secure, the way squeezing water makes it slip away.",
+      "source": "The Wisdom of Insecurity, 1951",
+      "values": [
+        "Peace"
+      ],
+      "themes": [
+        "enough"
+      ],
+      "quadrants": [
+        "grind"
+      ],
+      "lesson_ids": [
+        "control"
+      ],
+      "verified": false
+    },
+    {
+      "id": "watts-work-play",
+      "kind": "idea",
+      "author": "watts",
+      "text": "Work can become play when it's done for the doing, not only for the result.",
+      "source": "Alan Watts, recorded lectures (1960s)",
+      "values": [
+        "Joy",
+        "Craft"
+      ],
+      "themes": [],
+      "quadrants": [
+        "grind"
+      ],
+      "lesson_ids": [
+        "play"
+      ],
+      "verified": false
+    },
+    {
+      "id": "watts-wave",
+      "kind": "idea",
+      "author": "watts",
+      "text": "You aren't something the world happened to produce and then left alone. You're something the whole of it is doing, the way a wave is something the ocean does.",
+      "source": "The Book: On the Taboo Against Knowing Who You Are, 1966",
+      "values": [
+        "Humility",
+        "Gratitude"
+      ],
+      "themes": [],
+      "quadrants": [
+        "harbor",
+        "fog"
+      ],
+      "lesson_ids": [
+        "invisible_chain",
+        "easier_self"
+      ],
+      "verified": false
+    },
+    {
+      "id": "marcus-notebook",
+      "kind": "idea",
+      "author": "marcus",
+      "text": "He wrote his notebook to himself, addressing himself as you: reminding, steadying, now and then scolding, but always on his own side.",
+      "source": "Meditations (throughout)",
+      "values": [
+        "Kindness"
+      ],
+      "themes": [
+        "voice"
+      ],
+      "quadrants": [
+        "fog",
+        "grind"
+      ],
+      "lesson_ids": [
+        "use_name",
+        "advocate_reply",
+        "self_friend"
+      ],
+      "verified": false
+    },
+    {
+      "id": "marcus-leave-life",
+      "kind": "idea",
+      "author": "marcus",
+      "text": "He imagined he might leave life right now, and let that decide what he did next. Not to frighten himself, but to sharpen what mattered.",
+      "source": "Meditations II.11",
+      "values": [
+        "Presence"
+      ],
+      "themes": [],
+      "quadrants": [
+        "fog",
+        "harbor"
+      ],
+      "lesson_ids": [
+        "counted_days"
+      ],
+      "verified": false
+    },
+    {
+      "id": "marcus-obstacle",
+      "kind": "idea",
+      "author": "marcus",
+      "text": "What stands in the way of the work can become the work. The obstacle is raw material.",
+      "source": "Meditations V.20",
+      "values": [
+        "Resilience",
+        "Courage"
+      ],
+      "themes": [],
+      "quadrants": [
+        "grind"
+      ],
+      "lesson_ids": [
+        "values_not_outcomes",
+        "control",
+        "held_value"
+      ],
+      "verified": false
+    },
+    {
+      "id": "marcus-many-hands",
+      "kind": "idea",
+      "author": "marcus",
+      "text": "Nothing is made by one pair of hands. He compared people to feet, hands and eyelids: built to work together.",
+      "source": "Meditations II.1",
+      "values": [
+        "Gratitude",
+        "Humility"
+      ],
+      "themes": [],
+      "quadrants": [
+        "ballast",
+        "harbor"
+      ],
+      "lesson_ids": [
+        "invisible_chain",
+        "win_thank",
+        "easier_self"
+      ],
+      "verified": false
+    },
+    {
+      "id": "marcus-gratitude-list",
+      "kind": "idea",
+      "author": "marcus",
+      "text": "His Meditations opens with a list of people he owed, one by one, naming what each gave him. He began with gratitude before he began with advice.",
+      "source": "Meditations, Book I",
+      "values": [
+        "Gratitude"
+      ],
+      "themes": [],
+      "quadrants": [
+        "harbor",
+        "ballast"
+      ],
+      "lesson_ids": [
+        "win_thank",
+        "lived_value"
+      ],
+      "verified": false
+    },
+    {
+      "id": "seneca-fair-judge",
+      "kind": "idea",
+      "author": "seneca",
+      "text": "He describes reviewing each day at night like a fair judge, not a prosecutor: what went well, what to do better, and then letting himself off the hook.",
+      "source": "On Anger III.36",
+      "values": [
+        "Kindness"
+      ],
+      "themes": [
+        "voice"
+      ],
+      "quadrants": [
+        "fog",
+        "grind"
+      ],
+      "lesson_ids": [
+        "self_friend",
+        "advocate_reply",
+        "evidence_file"
+      ],
+      "verified": false
+    },
+    {
+      "id": "seneca-imagination",
+      "kind": "idea",
+      "author": "seneca",
+      "text": "We suffer more often in imagination than in reality. He suggested rehearsing loss in advance so it can't blindside you, and so you notice what you still have.",
+      "source": "Moral Letters to Lucilius, Letter 13",
+      "values": [
+        "Peace",
+        "Resilience"
+      ],
+      "themes": [],
+      "quadrants": [
+        "fog",
+        "grind"
+      ],
+      "lesson_ids": [
+        "evidence_file",
+        "short_day"
+      ],
+      "verified": false
+    },
+    {
+      "id": "seneca-gratitude-debt",
+      "kind": "idea",
+      "author": "seneca",
+      "text": "In his writing on giving and receiving favours, he treated gratitude as the first payment on a debt, one you can begin paying the moment you notice it.",
+      "source": "On Benefits, Book II",
+      "values": [
+        "Gratitude"
+      ],
+      "themes": [],
+      "quadrants": [
+        "harbor",
+        "ballast"
+      ],
+      "lesson_ids": [
+        "win_thank"
+      ],
+      "verified": false
+    },
+    {
+      "id": "epictetus-two-lists",
+      "kind": "idea",
+      "author": "epictetus",
+      "text": "Some things are up to us: our judgments, aims and choices. Others aren't: our bodies, reputations, and how things turn out. Peace comes from keeping the two lists straight.",
+      "source": "Enchiridion 1",
+      "values": [
+        "Peace",
+        "Wisdom"
+      ],
+      "themes": [],
+      "quadrants": [
+        "grind",
+        "fog"
+      ],
+      "lesson_ids": [
+        "control",
+        "values_conflict"
+      ],
+      "verified": false
+    },
+    {
+      "id": "epictetus-dice",
+      "kind": "idea",
+      "author": "epictetus",
+      "text": "He likened life to a game of dice or ball: the throw isn't yours to choose, but playing well whatever lands is. That isn't giving up. It's putting your effort where it counts.",
+      "source": "Discourses II.5",
+      "values": [
+        "Resilience"
+      ],
+      "themes": [],
+      "quadrants": [
+        "grind"
+      ],
+      "lesson_ids": [
+        "values_not_outcomes"
+      ],
+      "verified": false
+    },
+    {
+      "id": "epictetus-on-loan",
+      "kind": "idea",
+      "author": "epictetus",
+      "text": "Treat what you love as on loan. It makes you tender with it instead of grasping.",
+      "source": "Enchiridion 11",
+      "values": [
+        "Love",
+        "Gratitude"
+      ],
+      "themes": [],
+      "quadrants": [
+        "harbor",
+        "grind"
+      ],
+      "lesson_ids": [],
+      "verified": false
+    },
+    {
+      "id": "thich-crying-child",
+      "kind": "idea",
+      "author": "thich",
+      "text": "He suggested holding a painful feeling the way you'd hold a crying child: gently, without fighting it, until it settles.",
+      "source": "Peace Is Every Step, 1991",
+      "values": [
+        "Kindness"
+      ],
+      "themes": [
+        "voice"
+      ],
+      "quadrants": [
+        "fog"
+      ],
+      "lesson_ids": [
+        "self_friend"
+      ],
+      "verified": false
+    },
+    {
+      "id": "thich-paper",
+      "kind": "idea",
+      "author": "thich",
+      "text": "Look deeply at a sheet of paper and you'll find the cloud, the forest, the logger, the sun. He called this interbeing: nothing stands alone.",
+      "source": "The Heart of Understanding, 1988",
+      "values": [
+        "Gratitude",
+        "Humility"
+      ],
+      "themes": [],
+      "quadrants": [
+        "harbor"
+      ],
+      "lesson_ids": [
+        "invisible_chain",
+        "easier_self"
+      ],
+      "verified": false
+    },
+    {
+      "id": "thich-present",
+      "kind": "idea",
+      "author": "thich",
+      "text": "The present moment is the only place life can actually be touched, and the breath is the quickest way back to it.",
+      "source": "Peace Is Every Step, 1991",
+      "values": [
+        "Presence"
+      ],
+      "themes": [],
+      "quadrants": [
+        "fog",
+        "grind"
+      ],
+      "lesson_ids": [
+        "short_day"
+      ],
+      "verified": false
+    },
+    {
+      "id": "thich-dishes",
+      "kind": "idea",
+      "author": "thich",
+      "text": "Wash the dishes to wash the dishes, not as a hurdle before the real thing. The task is the real thing.",
+      "source": "The Miracle of Mindfulness, 1975",
+      "values": [
+        "Presence",
+        "Joy"
+      ],
+      "themes": [],
+      "quadrants": [
+        "grind"
+      ],
+      "lesson_ids": [
+        "play"
+      ],
+      "verified": false
+    },
+    {
+      "id": "thich-toothache",
+      "kind": "idea",
+      "author": "thich",
+      "text": "He pointed out that the absence of a toothache is a kind of happiness we only notice when it's gone. Many conditions for happiness are already here.",
+      "source": "Peace Is Every Step, 1991",
+      "values": [
+        "Gratitude"
+      ],
+      "themes": [],
+      "quadrants": [
+        "grind",
+        "fog"
+      ],
+      "lesson_ids": [
+        "past_self",
+        "easier_self"
+      ],
+      "verified": false
+    },
+    {
+      "id": "laozi-water",
+      "kind": "idea",
+      "author": "laozi",
+      "text": "Water is the softest thing, yet it wears down stone. Strength can look like yielding.",
+      "source": "Tao Te Ching, chapter 78",
+      "values": [
+        "Patience",
+        "Resilience"
+      ],
+      "themes": [],
+      "quadrants": [
+        "grind"
+      ],
+      "lesson_ids": [
+        "held_value"
+      ],
+      "verified": false
+    },
+    {
+      "id": "laozi-bowl",
+      "kind": "idea",
+      "author": "laozi",
+      "text": "A bowl is useful because of the space inside it. What's absent is half of what makes a thing work.",
+      "source": "Tao Te Ching, chapter 11",
+      "values": [
+        "Wisdom"
+      ],
+      "themes": [],
+      "quadrants": [
+        "harbor"
+      ],
+      "lesson_ids": [
+        "drift_check"
+      ],
+      "verified": false
+    },
+    {
+      "id": "laozi-step-back",
+      "kind": "idea",
+      "author": "laozi",
+      "text": "When the work is done, step back. That's how it lasts, and how you stay light.",
+      "source": "Tao Te Ching, chapter 9",
+      "values": [
+        "Humility"
+      ],
+      "themes": [],
+      "quadrants": [
+        "ballast",
+        "grind"
+      ],
+      "lesson_ids": [
+        "win_thank"
+      ],
+      "verified": false
+    },
+    {
+      "id": "zhuangzi-cook-ding",
+      "kind": "idea",
+      "author": "zhuangzi",
+      "text": "Cook Ding carved an ox so skilfully it seemed effortless. He followed the natural seams and let the knife do the work. Mastery, in the story, feels like flow.",
+      "source": "Zhuangzi, chapter 3",
+      "values": [
+        "Craft",
+        "Excellence"
+      ],
+      "themes": [],
+      "quadrants": [
+        "ballast",
+        "grind"
+      ],
+      "lesson_ids": [
+        "one_move"
+      ],
+      "verified": false
+    },
+    {
+      "id": "zhuangzi-tree",
+      "kind": "idea",
+      "author": "zhuangzi",
+      "text": "A gnarled tree survives because no carpenter wants it, and so it grows old and gives shade. Being useful isn't the only way to matter.",
+      "source": "Zhuangzi, chapter 4",
+      "values": [
+        "Freedom"
+      ],
+      "themes": [
+        "enough"
+      ],
+      "quadrants": [
+        "harbor"
+      ],
+      "lesson_ids": [],
+      "verified": false
+    },
+    {
+      "id": "zhuangzi-butterfly",
+      "kind": "idea",
+      "author": "zhuangzi",
+      "text": "He once dreamed he was a butterfly and woke unsure which he was. A reminder that the stories we tell about who we are are looser than they feel.",
+      "source": "Zhuangzi, chapter 2",
+      "values": [
+        "Curiosity"
+      ],
+      "themes": [],
+      "quadrants": [
+        "fog"
+      ],
+      "lesson_ids": [],
+      "verified": false
+    },
+    {
+      "id": "epicurus-friendship",
+      "kind": "idea",
+      "author": "epicurus",
+      "text": "Of all that wisdom offers for a good life, he thought friendship was the greatest.",
+      "source": "Principal Doctrines 27",
+      "values": [
+        "Friendship"
+      ],
+      "themes": [],
+      "quadrants": [
+        "harbor",
+        "ballast"
+      ],
+      "lesson_ids": [
+        "lived_value"
+      ],
+      "verified": false
+    },
+    {
+      "id": "epicurus-memory",
+      "kind": "idea",
+      "author": "epicurus",
+      "text": "Near the end of his life, in great pain, he wrote that the memory of old conversations still filled him with joy. Good moments keep paying you back.",
+      "source": "Letter to Idomeneus, in Diogenes Laertius X.22",
+      "values": [
+        "Friendship",
+        "Gratitude"
+      ],
+      "themes": [],
+      "quadrants": [
+        "fog",
+        "harbor"
+      ],
+      "lesson_ids": [],
+      "verified": false
+    },
+    {
+      "id": "epicurus-desires",
+      "kind": "idea",
+      "author": "epicurus",
+      "text": "The desires that matter most (friends, freedom, time to think) are easy to meet. The endless ones are the ones to question, not the hunger itself.",
+      "source": "Letter to Menoeceus",
+      "values": [
+        "Freedom"
+      ],
+      "themes": [
+        "enough"
+      ],
+      "quadrants": [
+        "grind"
+      ],
+      "lesson_ids": [
+        "enough_line",
+        "values_conflict"
+      ],
+      "verified": false
+    },
+    {
+      "id": "thoreau-deliberately",
+      "kind": "idea",
+      "author": "thoreau",
+      "text": "He went to the woods to live deliberately: to meet the essentials of life and not discover at the end that he hadn't lived.",
+      "source": "Walden, 1854",
+      "values": [
+        "Presence",
+        "Freedom"
+      ],
+      "themes": [],
+      "quadrants": [
+        "grind",
+        "fog"
+      ],
+      "lesson_ids": [
+        "drift_check",
+        "future_pull"
+      ],
+      "verified": false
+    },
+    {
+      "id": "frankl-why",
+      "kind": "idea",
+      "author": "frankl",
+      "text": "He saw people endure what seemed unendurable by holding onto a reason to keep going. When the critic gets loud, remind yourself of your why, not just your failures.",
+      "source": "Man's Search for Meaning, 1946",
+      "values": [
+        "Resilience"
+      ],
+      "themes": [
+        "voice"
+      ],
+      "quadrants": [
+        "fog",
+        "grind"
+      ],
+      "lesson_ids": [
+        "evidence_file",
+        "use_name",
+        "held_value"
+      ],
+      "verified": false
+    },
+    {
+      "id": "frankl-three-ways",
+      "kind": "idea",
+      "author": "frankl",
+      "text": "He saw meaning arriving in three ways: through what we do, through whom and what we love, and through the stance we take toward suffering we can't avoid.",
+      "source": "Man's Search for Meaning, 1946",
+      "values": [
+        "Love",
+        "Craft"
+      ],
+      "themes": [],
+      "quadrants": [
+        "grind",
+        "fog"
+      ],
+      "lesson_ids": [],
+      "verified": false
+    },
+    {
+      "id": "frankl-ensue",
+      "kind": "idea",
+      "author": "frankl",
+      "text": "Success and happiness can't be chased directly. They tend to follow from giving yourself to something larger than yourself.",
+      "source": "Man's Search for Meaning, preface to the 1984 edition",
+      "values": [
+        "Service",
+        "Growth"
+      ],
+      "themes": [],
+      "quadrants": [
+        "grind"
+      ],
+      "lesson_ids": [
+        "values_conflict",
+        "whose_hunger"
+      ],
+      "verified": false
+    },
+    {
+      "id": "frankl-attitude",
+      "kind": "idea",
+      "author": "frankl",
+      "text": "Even when almost everything is taken, he argued, we keep one freedom: choosing our attitude toward what happens.",
+      "source": "Man's Search for Meaning, 1946",
+      "values": [
+        "Resilience"
+      ],
+      "themes": [],
+      "quadrants": [
+        "fog",
+        "grind"
+      ],
+      "lesson_ids": [
+        "use_name"
+      ],
+      "verified": false
+    },
+    {
+      "id": "naval-long-games",
+      "kind": "idea",
+      "author": "naval",
+      "text": "Play long-term games with long-term people. The best things compound slowly, and mostly through others.",
+      "source": "The Almanack of Naval Ravikant, 2020",
+      "values": [
+        "Friendship",
+        "Patience"
+      ],
+      "themes": [],
+      "quadrants": [
+        "ballast"
+      ],
+      "lesson_ids": [
+        "invisible_chain",
+        "future_pull"
+      ],
+      "verified": false
+    }
+  ]
+}

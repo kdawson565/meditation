@@ -55,6 +55,10 @@ Everything else — Values, Weekly reflection, Archive, What moves you, Ledger, 
 
 One Markdown file per card in `content/library/`. The format and rules are in [content/library/README.md](content/library/README.md). `scripts/build-library.mjs` checks every card (required fields, id matches the file name, body 80–150 words, values from the 30-value deck, valid quadrants and practice id, no exclamation points, nothing that looks like a quotation, and no thinker named in the body) and writes `lib/library.generated.json`, which is bundled into the app so the Library works offline.
 
+### Quote bank
+
+`content/quotes/quotes.json` holds exact quotes (`kind: "quote"`, shown in quotation marks) and ideas (`kind: "idea"`, Ballast's paraphrase, shown as "After X"), each with its source, values, quadrants and the lessons it links to. `scripts/build-quotes.mjs` runs with the Library check and blocks the build on any rule break. `pickQuote` in `lib/quotes.ts` picks one per lesson a day, never repeating an entry within 21 days (14 if the bank runs low); views are kept in the `quoteViews` table. Never generate or edit a quote: add entries by hand.
+
 The 10 cards there now are **DRAFT placeholders** to show the format. Replace them with your own; set `status: published` to drop the DRAFT mark.
 
 Retrieval (`lib/library.ts`) is a small tag-scoring function: today's value +3, another of your values +1, quadrant +2, a recently used linked practice +1, each matching word of an Ask question +1 (up to 3), shown in the last week −1. Ties go to a card matching today's value, then a stable daily order. No vector database.
@@ -73,7 +77,7 @@ AI stays off until the person turns it on, after a screen that lists exactly wha
 
 How the grounding is enforced (`lib/ai-server.ts`, `lib/ai-shared.ts`):
 - The **server** retrieves the 2–5 cards for each request; the client can't choose them.
-- Cards are sent **without their influences**, so the model never sees a thinker's name. Any answer that names a thinker (from the cards or the old Lenses) is dropped and the on-device version is used instead.
+- Cards are sent **without their influences**, so the model never sees a thinker's name. Any answer that names a thinker (from the cards or the quote bank) is dropped and the on-device version is used instead.
 - Every card id the model returns is checked against the cards it was given; only those show as sources.
 - The shared rules forbid outside quotes, sayings, studies and famous people, flattery, therapy language and diagnosis.
 - Output is structured JSON (`zod` + the SDK's `zodOutputFormat`), capped by sentences or words. Ask answers lose any sentence that invites more chatting.
@@ -101,9 +105,10 @@ What the AI writes is stored in `aiOutputs` (Bearings, Ask sessions, season revi
 | `lib/resurface.ts` | What to bring back at close |
 | `lib/quadrant.ts` | Quadrants; dividing lines are 5.5 until 14 check-ins, then your own median |
 | `lib/db.ts`, `store.ts`, `sync.ts` | IndexedDB (Dexie, version 6), writes, Supabase sync |
-| `lib/lenses.ts` | The older thinker Lenses (paraphrases). Due to be retired once the real Library exists |
+| `content/quotes/quotes.json` | The quote bank: exact quotes and ideas, with sources and lesson links. Checked by `scripts/build-quotes.mjs` |
+| `lib/quotes.ts` | The bank in code, and the 21-day rotation (`pickQuote`) |
 | `app/(app)/today/night`, `components/NightBits.tsx`, `components/DaysList.tsx` | The Night ritual, last night's carry, the Days history |
-| `supabase/migrations/` | `0001`–`0011`, all additive |
+| `supabase/migrations/` | `0001`–`0012`, all additive |
 
 A "day" rolls over at 4am local time. Writes always hit IndexedDB first and sync when signed in and online; newest `updated_at` wins.
 
@@ -130,8 +135,8 @@ axe-core (WCAG 2.0/2.1/2.2 A and AA) runs clean at 375px in light and dark on To
 
 ## Known gaps / unverified
 
-- **Database:** migrations `0009_saved_cards.sql` and `0010_grounded_ai.sql` are written but **not applied** to the live project yet. Until they are, saved cards and AI outputs stay on the device and the signed-in daily AI caps can't be stored.
 - **AI in cloud mode:** every AI feature was tested against the live API in local mode (no sign-in). Not yet tested signed in, where the durable daily caps apply.
 - **Push reminders, emailed magic link, Google sign-in:** not verified on a phone. See WIRING.md.
-- The Library is 10 DRAFT placeholder cards. The old Lenses still show "in the spirit of" ideas on Today alongside the new cards.
+- The Library is 10 DRAFT placeholder cards.
+- 37 quote-bank entries are `verified: false` until you confirm them ([QUOTES-REVIEW.md](QUOTES-REVIEW.md)).
 - No automated tests.

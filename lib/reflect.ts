@@ -1,6 +1,6 @@
 import type { Checkin, Entry, Value } from "./types";
 import { PRACTICES } from "./practices";
-import { pickIdea } from "./lenses";
+import { ENTRIES, authorName } from "./quotes";
 
 /** "A", "A and B", "A, B and C" */
 const list = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
@@ -65,7 +65,12 @@ export function localReflection(days: Checkin[], entries: Entry[], lenses?: stri
   entries.forEach((e) => practiceCounts.set(e.practice, (practiceCounts.get(e.practice) ?? 0) + 1));
   const unused = Object.values(PRACTICES).find((x) => !practiceCounts.has(x.id) && !x.optIn && !x.showEnough && !x.hidden && (!x.needsValues || core.length > 0));
   if (unused) parts.push(`One thing to try next week: ${unused.title}. You haven't used it lately.`);
-  const idea = pickIdea(lenses, "any", entries[0]?.localDate ?? "week");
-  if (idea) parts.push(`In the spirit of ${idea.lens.name}: ${idea.idea.text}`);
+  // one idea from the bank (never a quotation inside prose), favorites first, rotating by week
+  const fav = new Set(lenses ?? []);
+  const ideas = ENTRIES.filter((e) => e.kind === "idea" && (!fav.size || fav.has(e.author)));
+  const pool = ideas.length ? ideas : ENTRIES.filter((e) => e.kind === "idea");
+  const week = entries[0]?.localDate ?? "week";
+  const idea = pool.length ? pool[[...week].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % pool.length] : undefined;
+  if (idea) parts.push(`An idea from ${authorName(idea)}: ${idea.text}`);
   return parts.join(" ");
 }

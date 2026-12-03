@@ -1,5 +1,5 @@
 import Dexie, { type Table } from "dexie";
-import type { AiOutput, Audit, Checkin, Loop, Night, Entry, LedgerItem, Profile, Reflection, Resurfaced, SavedCard, Thank, Value } from "./types";
+import type { AiOutput, Audit, Checkin, Loop, Night, QuoteView, Entry, LedgerItem, Profile, Reflection, Resurfaced, SavedCard, Thank, Value } from "./types";
 
 class BallastDB extends Dexie {
   profile!: Table<Profile, string>;
@@ -15,6 +15,7 @@ class BallastDB extends Dexie {
   aiOutputs!: Table<AiOutput, string>;
   nights!: Table<Night, string>;
   loops!: Table<Loop, string>;
+  quoteViews!: Table<QuoteView, string>;
   meta!: Table<{ key: string; value: string }, string>;
 
   constructor() {
@@ -49,6 +50,10 @@ class BallastDB extends Dexie {
       nights: "id, localDate, dirty",
       loops: "id, localDate, dirty",
     });
+    // v7: which quote-bank entries you've seen, so none repeats within 21 days
+    this.version(7).stores({
+      quoteViews: "id, localDate, quoteId, dirty",
+    });
   }
 }
 
@@ -57,5 +62,5 @@ export const db = new BallastDB();
 export const now = () => new Date().toISOString();
 
 export async function wipeLocal() {
-  await Promise.all([db.profile.clear(), db.checkins.clear(), db.entries.clear(), db.resurfaced.clear(), db.meta.clear(), db.ledger.clear(), db.audits.clear(), db.thanks.clear(), db.reflections.clear(), db.values.clear(), db.savedCards.clear(), db.aiOutputs.clear(), db.nights.clear(), db.loops.clear()]);
+  await Promise.all([db.profile.clear(), db.checkins.clear(), db.entries.clear(), db.resurfaced.clear(), db.meta.clear(), db.ledger.clear(), db.audits.clear(), db.thanks.clear(), db.reflections.clear(), db.values.clear(), db.savedCards.clear(), db.aiOutputs.clear(), db.nights.clear(), db.loops.clear(), db.quoteViews.clear()]);
 }

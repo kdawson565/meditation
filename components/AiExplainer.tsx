@@ -2,7 +2,7 @@
 export default function AiExplainer() {
   return (
     <div className="space-y-4 text-[15px]">
-      <p>Ballast's AI is off until you turn it on. It's a quiet guide, not a chatbot: short, specific, and always optional. Everything it says draws only on Ballast's Library cards and your own words, and it shows you which cards it used.</p>
+      <p>Ballast's AI is off until you turn it on. It's a quiet guide, not a chatbot: short, specific, and always optional. Everything it says draws only on Ballast's Library cards and your own words, and it shows you which cards it used. Now and then it may point to a line from Ballast's quote bank; the line is shown from the bank, never written by the AI.</p>
       <div>
         <p className="font-medium">What is sent, and only when a feature runs</p>
         <p className="mt-1 text-muted">From this device, through Ballast's server, to Anthropic's Claude API:</p>

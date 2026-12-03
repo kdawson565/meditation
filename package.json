@@ -6,11 +6,11 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "node scripts/build-library.mjs && tsc --noEmit",
+    "typecheck": "node scripts/build-library.mjs && node scripts/build-quotes.mjs && tsc --noEmit",
     "icons": "node scripts/make-icons.mjs",
-    "library": "node scripts/build-library.mjs",
-    "predev": "node scripts/build-library.mjs",
-    "prebuild": "node scripts/build-library.mjs"
+    "library": "node scripts/build-library.mjs && node scripts/build-quotes.mjs",
+    "predev": "node scripts/build-library.mjs && node scripts/build-quotes.mjs",
+    "prebuild": "node scripts/build-library.mjs && node scripts/build-quotes.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.6.0",

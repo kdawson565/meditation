@@ -1,5 +1,27 @@
 # Changelog
 
+## Quote bank (2026-12-02)
+
+- **A real quote bank** in `content/quotes/quotes.json`: 58 entries from 13 thinkers, now including Mark Twain and Warren Buffett.
+  - **Exact quotes** (16) are shown in quotation marks with the author.
+  - **Ideas** (42) are Ballast's paraphrases. They're never shown in quotation marks and read "After Warren Buffett".
+  - Tap either to see the source ("Mark Twain, Following the Equator, 1897").
+- **Each lesson draws from 3 to 5 linked entries,** chosen by today's value, then today's quadrant, then favorite thinkers.
+- **No repeats:** you never see the same entry twice within 21 days, across every lesson. If the whole bank has been seen in that time it relaxes to 14 days, and it never errors.
+- **Reopening keeps the same entry:** the app shows the same one for the day, and it isn't counted twice.
+- **One a day per practice,** on the practice screen. The second idea on the close screen is gone.
+- **What you've seen** is stored in a new `quoteViews` table. It syncs, is in the JSON export, and is deleted with your data (migration `0012`).
+- **The build checks every rule** (`npm run library`), and any break stops it:
+  - no quotation marks inside an idea
+  - exact quotes from living or recent authors only if you add them yourself
+  - nothing on the Twain misattribution list, even reworded
+  - values must come from the values deck
+  - 3 to 5 entries per lesson
+  - every entry has a source
+- **The Bearing** may point to one entry by id, chosen from 3 the server offers. The app shows the line from the bank; the AI never writes or repeats it. Lines seen in the last 21 days aren't offered.
+- **Old thinker ideas:** 36 of the 49 carried over as ideas marked `verified: false` for you to confirm. 12 were dropped as duplicates or near-quotes, and one more is now worded as an idea. The thinker list in Settings and onboarding comes from the bank, so Twain and Buffett can be favorites.
+- **Copy:** onboarding, Settings and the AI explainer no longer promise "never a quotation." See [QUOTES-REVIEW.md](QUOTES-REVIEW.md).
+
 ## Morning and Night rituals (2026-11-25)
 
 ### Morning: the existing check-in, extended

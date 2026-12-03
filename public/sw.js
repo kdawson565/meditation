@@ -1,5 +1,5 @@
 // Ballast service worker: keeps the app usable offline. Entries themselves live in IndexedDB.
-const VERSION = "ballast-v4"; // bump when icons or the app shell change, so phones drop the old cache
+const VERSION = "ballast-v5"; // bump when icons or the app shell change, so phones drop the old cache
 const SHELL = ["/today", "/today/night", "/tide", "/tide/report", "/map", "/library", "/you", "/archive", "/settings", "/onboarding"];
 
 self.addEventListener("install", (event) => {

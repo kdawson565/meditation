@@ -11,6 +11,7 @@ import { loadSample } from "@/lib/seed";
 import { cloudConfigured, supabase } from "@/lib/supabase";
 import { syncNow } from "@/lib/sync";
 import LensPicker from "@/components/LensPicker";
+import { AUTHORS } from "@/lib/quotes";
 import AiExplainer from "@/components/AiExplainer";
 import Sheet from "@/components/Sheet";
 import { disablePush, enablePush, refreshPushTime } from "@/lib/push";
@@ -124,7 +125,7 @@ export default function SettingsPage() {
 
       <section aria-labelledby="s-lens" className="space-y-3">
         <h2 id="s-lens" className="font-serif text-xl">Your thinkers</h2>
-        <p className="text-[15px] text-muted">All eleven are woven into your practice, in Ballast's own words. Mark any favorites, as many as you like, and they'll come up more often.</p>
+        <p className="text-[15px] text-muted">All {AUTHORS.length} are woven into your practice. Exact words are in quotation marks with their source; everything else is marked as an idea, in Ballast's words. Mark any favorites, as many as you like, and they'll come up more often.</p>
         <LensPicker value={profile.lenses ?? []} onChange={(ids) => void saveProfile({ lenses: ids })} />
       </section>
 

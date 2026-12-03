@@ -27,6 +27,8 @@ export async function exportJSON() {
       // the Night ritual: evenings by date, and the shutdown lists
       nights: (await db.nights.orderBy("localDate").toArray()).map(strip),
       loops: (await db.loops.toArray()).filter((l) => !l.deletedAt).map(strip),
+      // which quote-bank entries were shown, and when (the entries themselves live in the app)
+      quoteViews: (await db.quoteViews.orderBy("localDate").toArray()).map(strip),
       aiOutputs: (await db.aiOutputs.toArray()).filter((o) => !o.deletedAt).map(strip),
       savedCards: (await db.savedCards.toArray()).filter((c) => !c.deletedAt).map((c) => ({ ...strip(c), card: cardById(c.id) ?? null })),
     },

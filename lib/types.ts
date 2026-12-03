@@ -146,6 +146,18 @@ export interface Night {
   dirty: 0 | 1;
 }
 
+/** A quote-bank entry shown on a day, for a practice. Id is "qv-YYYY-MM-DD-practice", so reopening shows the same one and two devices agree. */
+export interface QuoteView {
+  id: string;
+  localDate: string;
+  quoteId: string;
+  /** the lesson it was shown with, or "bearing" when the AI pointed to it */
+  practiceId: PracticeId | "bearing";
+  createdAt: string;
+  updatedAt: string;
+  dirty: 0 | 1;
+}
+
 /** An open loop from the shutdown list. Shown the next morning only, then it quietly drops off. */
 export interface Loop {
   id: string;
@@ -180,7 +192,7 @@ export interface AiOutput {
   /** Library cards it drew on, shown as sources */
   cardIds: string[];
   /** Ask Ballast: the turns */
-  data?: { turns?: AskTurn[] };
+  data?: { turns?: AskTurn[]; /** Bearing: a quote-bank entry the AI pointed to, by id */ quoteId?: string };
   createdAt: string;
   updatedAt: string;
   deletedAt?: string;

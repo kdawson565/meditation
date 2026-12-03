@@ -1,6 +1,8 @@
 import { db, now } from "./db";
 import { scheduleSync } from "./sync";
 import { uid } from "./dates";
+import { entryById, pickQuote, quoteViewId, type PickInput } from "./quotes";
+import type { QuoteView } from "./types";
 import type { AiOutput, Loop, Night, PracticeId, Audit, Checkin, Entry, EnoughLine, LedgerItem, Profile, Reflection, SailResult, Thank, Value } from "./types";
 import { addDays, todayStr } from "./dates";
 
@@ -209,5 +211,36 @@ export async function addLoop(localDate: string, text: string) {
 
 export async function updateLoop(id: string, patch: Partial<Pick<Loop, "text" | "firstMove" | "doneOn" | "deletedAt">>) {
   await db.loops.update(id, { ...patch, updatedAt: now(), dirty: 1 });
+  scheduleSync();
+}
+
+// ───── Quote bank: what you've seen
+
+/**
+ * Today's entry for a lesson. Picked once and saved, so reopening the app shows the same one and doesn't count twice.
+ * Runs in one transaction so two renders can't pick two different entries.
+ */
+export async function ensureQuoteView(input: Omit<PickInput, "seen">): Promise<QuoteView | null> {
+  const id = quoteViewId(input.today, input.practice);
+  const view = await db.transaction("rw", db.quoteViews, async () => {
+    const existing = await db.quoteViews.get(id);
+    if (existing && entryById(existing.quoteId)) return existing;
+    const seen = await db.quoteViews.toArray();
+    const pick = pickQuote({ ...input, seen });
+    if (!pick) return null;
+    const t = now();
+    const v: QuoteView = { id, localDate: input.today, quoteId: pick.id, practiceId: input.practice, createdAt: t, updatedAt: t, dirty: 1 };
+    await db.quoteViews.put(v);
+    return v;
+  });
+  if (view?.dirty) scheduleSync();
+  return view;
+}
+
+/** The AI pointed to an entry in today's Bearing: count it as seen, so it isn't shown again for 21 days. */
+export async function recordBearingQuote(localDate: string, quoteId: string) {
+  if (!entryById(quoteId)) return;
+  const t = now();
+  await db.quoteViews.put({ id: quoteViewId(localDate, "bearing"), localDate, quoteId, practiceId: "bearing", createdAt: t, updatedAt: t, dirty: 1 });
   scheduleSync();
 }

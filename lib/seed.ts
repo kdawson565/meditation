@@ -224,7 +224,8 @@ export async function loadSample(name = "Sam") {
     }
   }
 
-  await db.transaction("rw", [db.profile, db.checkins, db.entries, db.resurfaced, db.ledger, db.audits, db.thanks, db.reflections, db.values, db.nights, db.loops], async () => {
+  await db.transaction("rw", [db.profile, db.checkins, db.entries, db.resurfaced, db.ledger, db.audits, db.thanks, db.reflections, db.values, db.nights, db.loops, db.quoteViews], async () => {
+    await db.quoteViews.clear();
     await db.nights.clear(); await db.nights.bulkPut(nights);
     await db.loops.clear(); await db.loops.bulkPut(loops);
     await db.values.clear(); await db.values.bulkPut(values);
