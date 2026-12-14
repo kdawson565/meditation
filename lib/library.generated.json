@@ -11,6 +11,7 @@
       "grind",
       "fog"
     ],
+    "themes": [],
     "influences": [
       "René Girard"
     ],
@@ -30,6 +31,7 @@
     "quadrants": [
       "grind"
     ],
+    "themes": [],
     "influences": [
       "Seneca"
     ],
@@ -37,6 +39,68 @@
     "linked_practice_id": "enough_line",
     "body": "Most hunger has no finish line because nobody drew one. The target moves the moment you near it, and that feels like ambition, though often it is just drift. Drawing a line is not settling. It is deciding, ahead of time, what would count. Write it in plain terms: an amount, a schedule, a kind of week. Then keep reaching, if you want to. The difference is that you will know when you have arrived, and you will be able to feel it instead of sprinting past it. People who know their enough tend to take bigger swings, because the floor under them is visible. The line can move later. It just has to exist first.",
     "words": 116
+  },
+  {
+    "id": "high-standards-unconditional-worth",
+    "title": "High standards, unconditional worth",
+    "status": "draft",
+    "values": [
+      "Excellence",
+      "Kindness"
+    ],
+    "quadrants": [
+      "grind"
+    ],
+    "themes": [
+      "worth"
+    ],
+    "influences": [],
+    "reflection_question": "Which standard would you keep even if your worth were not riding on it?",
+    "linked_practice_id": "standards",
+    "body": "There is nothing wrong with a high bar. Craft needs one, and so does any work worth doing well. The trouble starts quietly, when the bar becomes a condition. If the deck lands, I am fine. If it does not, I am not. That condition does not make the work better. It makes every draft a trial and every critique a verdict on you. Try holding the standard and dropping the condition. Keep the bar exactly where it is. Let your worth stand somewhere the bar cannot reach. People who do this tend to aim just as high and recover faster, because a miss is information, not a sentence.",
+    "words": 109
+  },
+  {
+    "id": "kept-promises-are-the-foundation",
+    "title": "Kept promises are the foundation",
+    "status": "draft",
+    "values": [
+      "Discipline",
+      "Integrity"
+    ],
+    "quadrants": [
+      "ballast",
+      "harbor"
+    ],
+    "themes": [
+      "worth"
+    ],
+    "influences": [],
+    "reflection_question": "What is one promise small enough that you will keep it today?",
+    "linked_practice_id": "promise",
+    "body": "You trust other people the same way: not because they announce they are trustworthy, but because they said they would do a thing and then they did it. Trust in yourself is built from the same material. Large promises to yourself are easy to make and easy to drop. Small ones are where the foundation gets poured. A real lunch break. A walk before the calls. Each one kept is a little evidence that your word to yourself means something. Changing course is not breaking that. It is a decision, made by the same person who made the promise. The foundation is the habit of deciding on purpose.",
+    "words": 108
+  },
+  {
+    "id": "let-it-land",
+    "title": "Let it land",
+    "status": "draft",
+    "values": [
+      "Gratitude",
+      "Humility"
+    ],
+    "quadrants": [
+      "harbor",
+      "fog"
+    ],
+    "themes": [
+      "worth"
+    ],
+    "influences": [],
+    "reflection_question": "What did someone say to you recently that you waved away too quickly?",
+    "linked_practice_id": "let_it_land",
+    "body": "Most capable people are skilled at deflecting praise. Someone says the meeting went well because of you, and before the sentence is finished you have credited the team, the timing and luck. Some of that is fair. Much of it is a reflex that keeps kind words from ever reaching you. Letting praise land is not vanity. It is accuracy. The person who said it saw something real, and they chose to say it out loud. Write down what they said, as close to their words as you can. Read it once, slowly. Take one breath before you move on. It belongs in the record too.",
+    "words": 106
   },
   {
     "id": "many-hands",
@@ -51,6 +115,7 @@
       "ballast",
       "harbor"
     ],
+    "themes": [],
     "influences": [
       "Marcus Aurelius"
     ],
@@ -70,6 +135,7 @@
     "quadrants": [
       "grind"
     ],
+    "themes": [],
     "influences": [
       "Alan Watts"
     ],
@@ -90,6 +156,7 @@
     "quadrants": [
       "harbor"
     ],
+    "themes": [],
     "influences": [
       "Lao Tzu"
     ],
@@ -97,6 +164,27 @@
     "linked_practice_id": "future_pull",
     "body": "Calm days can feel suspicious to ambitious people, as if peace means the engine is off. It does not. A river looks quiet in the middle and still carries the boat. Settled is a good place to choose from. The trouble is only staying there by default, because nothing pulls. If the harbor has felt comfortable for a while, ask what you would regret not attempting. Not finishing, just attempting. Then take the calm with you. You do not have to trade your peace for your hunger. The best seasons tend to have both: a steady keel, and the sail up.",
     "words": 101
+  },
+  {
+    "id": "strength-in-small-rooms",
+    "title": "Strength in small rooms",
+    "status": "draft",
+    "values": [
+      "Growth",
+      "Gratitude"
+    ],
+    "quadrants": [
+      "ballast",
+      "harbor"
+    ],
+    "themes": [
+      "worth"
+    ],
+    "influences": [],
+    "reflection_question": "Where did one of your strengths show up today without anyone noticing?",
+    "linked_practice_id": "strengths",
+    "body": "Strengths are easy to miss because they feel like nothing. The patience that kept a meeting from going sideways. The eye that caught the error before it shipped. The calm voice on a hard phone call. None of it feels like effort, so none of it gets counted. Yet that is exactly what you are built from. Big rooms, the launches and the reviews, show your strengths now and then. Small rooms show them every day, if you look. Naming one, in an ordinary moment, is not bragging. It is keeping an honest inventory, so that on a hard day you know what you have to work with.",
+    "words": 108
   },
   {
     "id": "talk-to-yourself-as-you",
@@ -110,6 +198,7 @@
       "fog",
       "grind"
     ],
+    "themes": [],
     "influences": [
       "Marcus Aurelius"
     ],
@@ -117,6 +206,27 @@
     "linked_practice_id": "use_name",
     "body": "The voice in your head usually says \"I\", and it usually panics. Try switching to your own name, or to \"you\". It sounds small. It changes the distance. When you speak to yourself the way you would speak to a friend, the critic tends to quiet down and the advice gets better. You can still be direct. A good coach is not soft; they are on your side. Write two sentences to yourself in the second person about whatever is pressing today. Notice what you say when you are standing a step outside the problem. That is often the advice you already knew you needed.",
     "words": 105
+  },
+  {
+    "id": "the-critic-is-not-the-narrator",
+    "title": "The critic isn't the narrator",
+    "status": "draft",
+    "values": [
+      "Kindness",
+      "Honesty"
+    ],
+    "quadrants": [
+      "fog",
+      "grind"
+    ],
+    "themes": [
+      "worth"
+    ],
+    "influences": [],
+    "reflection_question": "What would your best advocate say back to the line that stuck today?",
+    "linked_practice_id": "advocate_reply",
+    "body": "The inner critic speaks in a confident voice, which makes it sound like the narrator of your life. It is not. It is one voice in the room, usually the loudest and often the least informed. It forgets your track record. It skips the context. It talks in always and never. You do not have to silence it, and arguing with it in your head rarely works. Writing helps more. Put its line on paper, word for word, and then let someone else speak: the advocate who knows the whole story and is on your side. Over time the reply comes faster, and the critic gets a little quieter.",
+    "words": 109
   },
   {
     "id": "the-obstacle-is-material",
@@ -130,6 +240,7 @@
       "grind",
       "fog"
     ],
+    "themes": [],
     "influences": [
       "Marcus Aurelius",
       "Epictetus"
@@ -137,6 +248,27 @@
     "reflection_question": "What part of today's obstacle is actually yours to work with?",
     "linked_practice_id": "control",
     "body": "When something blocks the work, there are two problems: the thing itself, and the story you tell about it. The second one is usually heavier. Try separating them. The thing is a fact: the deal slipped, the launch moved, the person said no. The story is a forecast: this always happens, I should have known, it is over. Facts can be worked with. Forecasts mostly just weigh. Once you have the fact alone, ask what it makes possible that was not possible yesterday. Sometimes the answer is small: a clearer no, a better question, a free afternoon. The obstacle does not have to be welcome to be useful. It only has to be looked at plainly.",
+    "words": 116
+  },
+  {
+    "id": "the-ship-is-not-its-last-voyage",
+    "title": "The ship isn't its last voyage",
+    "status": "draft",
+    "values": [
+      "Integrity",
+      "Resilience"
+    ],
+    "quadrants": [
+      "grind",
+      "fog"
+    ],
+    "themes": [
+      "worth"
+    ],
+    "influences": [],
+    "reflection_question": "What would you still be proud of if this week's result never came?",
+    "linked_practice_id": "worth_not_won",
+    "body": "A ship is not judged by its last crossing. A calm passage does not make it seaworthy, and a storm that turns it back does not make it a wreck. What makes a ship good is how it was built: the keel, the joints, the care in the hull that no one sees from the dock. Results are weather. They matter, and you can chase them hard, but they report on the sea as much as on you. Your worth sits lower, in how you were built and how you keep building. That part does not rise with a good quarter or sink with a bad one. It is still there when the numbers are not.",
     "words": 116
   },
   {
@@ -150,6 +282,7 @@
     "quadrants": [
       "fog"
     ],
+    "themes": [],
     "influences": [],
     "reflection_question": "What is one step small enough that you could finish it before tonight?",
     "linked_practice_id": "one_move",
@@ -169,6 +302,7 @@
       "grind",
       "ballast"
     ],
+    "themes": [],
     "influences": [
       "Viktor Frankl"
     ],
@@ -190,6 +324,7 @@
       "harbor",
       "ballast"
     ],
+    "themes": [],
     "influences": [
       "Seneca"
     ],

@@ -10,6 +10,7 @@ import MonthCalendar from "@/components/MonthCalendar";
 import { TideLegend } from "@/components/DayDot";
 import Sheet from "@/components/Sheet";
 import DayDetail from "@/components/DayDetail";
+import { promisesKept } from "@/lib/evidence";
 import GrowthPeace from "@/components/GrowthPeace";
 import SeasonAI from "@/components/SeasonAI";
 import { useNights, useProfile } from "@/lib/hooks";
@@ -46,6 +47,9 @@ export default function TidePage() {
   };
   const title = monthName(month, month.slice(0, 4) !== today.slice(0, 4));
   const moments = valueMoments(values, checkins);
+  // kept only: changed-course promises are never totalled
+  const promiseCount = promisesKept(entries, month);
+  const promisesEver = entries.some((e) => e.practice === "promise");
   const ss = seasons(checkins, today);
 
   return (
@@ -110,6 +114,15 @@ export default function TidePage() {
             </ul>
           </>
         )}
+      </section>
+
+      <section aria-labelledby="worth-h" className="card space-y-2">
+        <h2 id="worth-h" className="eyebrow">Your evidence file</h2>
+        {promiseCount > 0 || promisesEver ? (
+          <p className="font-serif text-xl"><span className="tabular-nums">{promiseCount}</span> {promiseCount === 1 ? "promise" : "promises"} to yourself kept {isCurrent ? "this month" : `in ${monthName(month)}`}</p>
+        ) : null}
+        <p className="text-[15px] text-muted">What you've kept, done and been told, in your own words.</p>
+        <Link href="/evidence" className="inline-block text-[15px] text-brass-ink underline underline-offset-4">Open your evidence file</Link>
       </section>
 
       <section aria-label="Growth and Peace">

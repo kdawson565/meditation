@@ -67,6 +67,7 @@ export default function ReflectionPage() {
         days: week!.days.map((c) => ({ date: c.localDate, drive: c.drive, peace: c.peace, voice: c.voice, peaceAfter: c.peaceAfter, driveAfter: c.driveAfter, carried: vName(c.floorValueId), evidence: c.evidence })),
         values: values.map((v) => ({ name: v.name, definition: v.definition })),
         valueCounts,
+        promisesKept: week!.entries.filter((e) => e.practice === "promise" && e.promiseResult === "kept").length,
         entries: week!.entries.map((e) => ({ date: e.localDate, practice: e.practice, body: e.body, tags: e.tags, sail: e.sail, floor: e.floor, advocate: e.sailAdvocate, sailValue: vName(e.sailValue) })),
       });
       if (r.ok) { body = r.data.body; source = "ai"; extra = { cardIds: r.data.cardIds, practiceId: r.data.practiceId }; } else setNote(aiReasonText(r.reason));

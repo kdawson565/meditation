@@ -108,7 +108,7 @@ What the AI writes is stored in `aiOutputs` (Bearings, Ask sessions, season revi
 | `content/quotes/quotes.json` | The quote bank: exact quotes and ideas, with sources and lesson links. Checked by `scripts/build-quotes.mjs` |
 | `lib/quotes.ts` | The bank in code, and the 21-day rotation (`pickQuote`) |
 | `app/(app)/today/night`, `components/NightBits.tsx`, `components/DaysList.tsx` | The Night ritual, last night's carry, the Days history |
-| `supabase/migrations/` | `0001`–`0012`, all additive |
+| `supabase/migrations/` | `0001`–`0013`, all additive |
 
 A "day" rolls over at 4am local time. Writes always hit IndexedDB first and sync when signed in and online; newest `updated_at` wins.
 

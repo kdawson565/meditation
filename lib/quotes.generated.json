@@ -111,7 +111,8 @@
         "future_pull",
         "grind",
         "held_value",
-        "evidence_file"
+        "evidence_file",
+        "strengths"
       ],
       "verified": true
     },
@@ -134,7 +135,8 @@
         "one_move",
         "self_friend",
         "short_day",
-        "drift_check"
+        "drift_check",
+        "promise"
       ],
       "verified": true
     },
@@ -155,7 +157,8 @@
       ],
       "lesson_ids": [
         "counted_days",
-        "lived_value"
+        "lived_value",
+        "worth_not_won"
       ],
       "verified": true
     },
@@ -175,7 +178,8 @@
       ],
       "lesson_ids": [
         "values_not_outcomes",
-        "values_conflict"
+        "values_conflict",
+        "why_it_matters"
       ],
       "verified": true
     },
@@ -195,7 +199,8 @@
       ],
       "lesson_ids": [
         "values_not_outcomes",
-        "held_value"
+        "held_value",
+        "why_it_matters"
       ],
       "verified": true
     },
@@ -218,7 +223,8 @@
       "lesson_ids": [
         "win_thank",
         "invisible_chain",
-        "lived_value"
+        "lived_value",
+        "let_it_land"
       ],
       "verified": true
     },
@@ -302,7 +308,9 @@
       "lesson_ids": [
         "whose_hunger",
         "use_name",
-        "advocate_reply"
+        "advocate_reply",
+        "worth_not_won",
+        "standards"
       ],
       "verified": true
     },
@@ -323,7 +331,9 @@
       ],
       "lesson_ids": [
         "control",
-        "one_move"
+        "one_move",
+        "standards",
+        "strengths"
       ],
       "verified": true
     },
@@ -344,7 +354,8 @@
       "lesson_ids": [
         "grind",
         "values_conflict",
-        "counted_days"
+        "counted_days",
+        "worth_not_won"
       ],
       "verified": true
     },
@@ -408,7 +419,9 @@
       "lesson_ids": [
         "one_move",
         "lived_value",
-        "drift_check"
+        "drift_check",
+        "why_it_matters",
+        "promise"
       ],
       "verified": true
     },
@@ -430,7 +443,8 @@
       "lesson_ids": [
         "enough_line",
         "whose_hunger",
-        "past_self"
+        "past_self",
+        "standards"
       ],
       "verified": true
     },
@@ -452,7 +466,8 @@
       "lesson_ids": [
         "counted_days",
         "drift_check",
-        "mental_subtraction"
+        "mental_subtraction",
+        "why_it_matters"
       ],
       "verified": true
     },
@@ -475,7 +490,8 @@
       "lesson_ids": [
         "advocate_reply",
         "control",
-        "self_friend"
+        "self_friend",
+        "standards"
       ],
       "verified": true
     },
@@ -517,7 +533,8 @@
       "lesson_ids": [
         "short_day",
         "one_move",
-        "play"
+        "play",
+        "promise"
       ],
       "verified": true
     },
@@ -539,7 +556,8 @@
       ],
       "lesson_ids": [
         "enough_line",
-        "grind"
+        "grind",
+        "promise"
       ],
       "verified": true
     },
@@ -767,7 +785,8 @@
       ],
       "lesson_ids": [
         "win_thank",
-        "lived_value"
+        "lived_value",
+        "let_it_land"
       ],
       "verified": false
     },
@@ -830,7 +849,8 @@
         "ballast"
       ],
       "lesson_ids": [
-        "win_thank"
+        "win_thank",
+        "let_it_land"
       ],
       "verified": false
     },
@@ -1004,7 +1024,8 @@
         "grind"
       ],
       "lesson_ids": [
-        "held_value"
+        "held_value",
+        "strengths"
       ],
       "verified": false
     },
@@ -1061,7 +1082,9 @@
         "grind"
       ],
       "lesson_ids": [
-        "one_move"
+        "one_move",
+        "standards",
+        "strengths"
       ],
       "verified": false
     },
@@ -1080,7 +1103,9 @@
       "quadrants": [
         "harbor"
       ],
-      "lesson_ids": [],
+      "lesson_ids": [
+        "worth_not_won"
+      ],
       "verified": false
     },
     {
@@ -1133,7 +1158,9 @@
         "fog",
         "harbor"
       ],
-      "lesson_ids": [],
+      "lesson_ids": [
+        "let_it_land"
+      ],
       "verified": false
     },
     {
@@ -1197,7 +1224,8 @@
       "lesson_ids": [
         "evidence_file",
         "use_name",
-        "held_value"
+        "held_value",
+        "why_it_matters"
       ],
       "verified": false
     },

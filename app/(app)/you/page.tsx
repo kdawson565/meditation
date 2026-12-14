@@ -6,6 +6,7 @@ const GROUPS: { title: string; links: { href: string; title: string; line: strin
     title: "Your practice",
     links: [
       { href: "/values", title: "Your values", line: "Goals move. Values hold. Change what you carry" },
+      { href: "/evidence", title: "Your evidence file", line: "What you've kept, done and been told, for hard days" },
       { href: "/reflection", title: "Weekly reflection", line: "A short note on what your week seems to be saying" },
       { href: "/archive", title: "Archive", line: "Search and filter everything you've written" },
       { href: "/insights", title: "What moves you", line: "Before and after, by practice" },

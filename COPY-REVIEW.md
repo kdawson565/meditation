@@ -122,3 +122,51 @@ These set how every AI answer sounds. Read them as copy: they're the house style
 | AI explainer: "Now and then it may point to a line from Ballast's quote bank; the line is shown from the bank, never written by the AI." | `components/AiExplainer.tsx:5` |
 | On-device weekly reflection: "An idea from {Author}: {text}" (was "In the spirit of…") | `lib/reflect.ts` |
 | **Decide:** the 37 unconfirmed entries and their sources | [QUOTES-REVIEW.md](QUOTES-REVIEW.md) |
+
+## 11. Self-worth (2026-12-14). All DRAFT
+
+**Library cards** (`content/library/`, `status: draft`, `themes: [worth]`):
+- The ship isn't its last voyage
+- Kept promises are the foundation
+- High standards, unconditional worth
+- The critic isn't the narrator
+- Let it land
+- Strength in small rooms
+
+**Practices** (`lib/practices.ts`): titles, prompts, field labels, placeholders and the "why" line for:
+- Worth, not won
+- Why it matters
+- A promise to yourself
+- Name the critic
+- Standards, not conditions
+- Let it land
+- Strengths on duty
+
+**Picker reasons** (`WORTH_REASONS` in `lib/selection.ts`), for example:
+- "This one sorts what's true from what's loud."
+- "Keep the bar. Drop the condition."
+- After a missed Sail: "Your last Sail didn't land. This one goes back to why one of your values is yours."
+
+**Promises** (`components/PromiseBits.tsx`):
+- Headings: "This morning's promise" and "Yesterday's promise"
+- Buttons: "Kept" and "Changed course"
+- "Why, if you like"
+- "Kept. It goes into your evidence file."
+- "Changing course is a decision too."
+
+**Evidence file** (`app/(app)/evidence/page.tsx`):
+- "Your worth isn't on the scoreboard."
+- "A ship's worth isn't its last voyage. It's how it's built."
+- The intro line
+- The empty state
+- Labels: Promise kept / Let it land / Your advocate / Worth, not won
+
+**Tide:**
+- "N promises to yourself kept this month"
+- "Open your evidence file"
+- The chart subtitle "Voice is how you've been talking to yourself."
+
+**Today:** "Your evidence file · what you've kept, done and been told". On the Let it land breath it says "Let it land."
+
+**AI rule** (`lib/ai-server.ts` CORE_RULES): the self-worth paragraph and the list of banned labels.
+

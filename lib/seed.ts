@@ -116,7 +116,9 @@ export async function loadSample(name = "Sam") {
     const lived = valuesOn && rand() < 0.6;
     const peace = clamp(3.6 + t * 3.6 + (rand() - 0.5) * 2.6 + (i % 11 === 0 ? -1.8 : 0) + (lived ? 0.7 : 0) - rough * 1.6);
     // Voice drifts up over the sample and tends to travel with Peace
-    const voice = clamp(3.8 + t * 3.2 + (peace - 5) * 0.4 + (rand() - 0.5) * 2.2);
+    // and a harder week for the inner critic about three weeks back, then a recovery
+    const criticWeek = i <= 24 && i >= 18 ? 1 : 0;
+    const voice = clamp(3.8 + t * 3.2 + (peace - 5) * 0.4 + (rand() - 0.5) * 2.2 - criticWeek * 3.2);
     const id = uid();
     const ts = new Date(`${date}T08:00:00`).toISOString();
     const afterBoost = rand() < 0.75 ? Math.round(rand() * 2) + (peace < 5 ? 1 : 0) : 0;
@@ -143,6 +145,48 @@ export async function loadSample(name = "Sam") {
       sailResult: s.sail && i > 1 ? (rand() < 0.55 ? "filled" : rand() < 0.6 ? "partly" : "not") : undefined,
       checkinId: id, resurfaceOn, createdAt: ts, updatedAt: ts, dirty: 0,
     });
+  }
+
+  // Self-worth practices: promises (most kept, some changed course, yesterday's left for this morning),
+  // Let it land, Name the critic, and a few others. These fill the evidence file.
+  {
+    const PROMISES: [number, string, "kept" | "changed" | undefined, string?][] = [
+      [1, "Leave the laptop closed after dinner", undefined],
+      [2, "Take a real lunch, away from the desk", "kept"],
+      [3, "Walk before the first call", "kept", "Twenty minutes. The call went better."],
+      [5, "Say no to the Thursday panel", "changed", "Said yes after all. It's for Dana's team."],
+      [6, "Read for twenty minutes before bed", "kept"],
+      [8, "Call my sister back", "kept"],
+      [10, "Stop at three coffees", "changed"],
+      [12, "Ship the draft as it is, not perfect", "kept", "Sent it at 4. Nobody noticed the rough edges."],
+      [15, "No email before 8", "kept"],
+      [19, "Ask for help on the model", "kept"],
+      [22, "Gym at 6", "changed", "Slept instead. The right call."],
+      [26, "Write the hard note to the board", "kept"],
+      [33, "Leave by 6 for dinner", "kept"],
+    ];
+    const OTHERS: [number, PracticeId, Record<string, string>][] = [
+      [4, "let_it_land", { words: "You made that room feel safe to disagree in.", who: "Priya, after the offsite" }],
+      [11, "let_it_land", { words: "I've learned more from you this year than in my last three jobs.", who: "Sam, in our 1:1" }],
+      [27, "let_it_land", { words: "Thank you for staying late with us. It mattered.", who: "The support team" }],
+      [20, "advocate_reply", { critic: "You're going to get found out.", advocate: "You've shipped six launches with this team. The people you'd be found out by are the ones asking for your advice." }],
+      [23, "advocate_reply", { critic: "Everyone else has this figured out.", advocate: "You've seen inside enough companies to know nobody has it figured out. You ask good questions, and you keep going." }],
+      [17, "worth_not_won", { proud: "That I told the truth in the board meeting, even though it cost me a week of arguments." }],
+      [9, "strengths", { strength: "Patience", where: "Talked a frustrated customer down without promising anything we couldn't do." }],
+      [14, "standards", { standard: "Every number in the deck is one I'd defend", condition: "If the round doesn't close, I've failed", without: "I'll still check every number. I'm not the deck." }],
+      [7, "why_it_matters", { value: "Craft", why: "Because doing a thing well is how I show respect for the people who use it.", time: "Rebuilding the old bike with Dad" }],
+    ];
+    for (const [ago, text, result, note] of PROMISES) {
+      const date = addDays(today, -ago);
+      const ts = new Date(`${date}T07:40:00`).toISOString();
+      entries.push({ id: uid(), localDate: date, practice: "promise", prompt: PRACTICES.promise.prompt, fields: { promise: text }, body: text, tags: [], promiseResult: result, promiseNote: note, createdAt: ts, updatedAt: ts, dirty: 0 });
+    }
+    for (const [ago, practice, fields] of OTHERS) {
+      const date = addDays(today, -ago);
+      const ts = new Date(`${date}T08:10:00`).toISOString();
+      const bodyKey = PRACTICES[practice].fields.find((f) => f.isBody)!.key;
+      entries.push({ id: uid(), localDate: date, practice, prompt: PRACTICES[practice].prompt, fields, body: fields[bodyKey], tags: [], createdAt: ts, updatedAt: ts, dirty: 0 });
+    }
   }
 
   // One entry from a year ago, so "On this day last year" has something to show.

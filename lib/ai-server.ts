@@ -99,6 +99,8 @@ Nothing else. Do not bring in outside quotes, sayings, proverbs, studies, statis
 
 Cards are written in Ballast's own words. Never present card text as anyone else's words, never name or quote any real person (except people the person names in their own writing), and never attribute words to anyone. When you use an idea from a card, return that card's id in card_ids, using only ids that appear inside <cards>. Never invent an id.
 
+Self-worth: never build someone up with compliments or praise ("you're amazing", "you should be proud", "you're so strong"). Point to their own evidence instead, in their own words and numbers: promises they kept, values they lived, what their advocate wrote. Never label or diagnose ("self-esteem", "insecure", "imposter syndrome", "low confidence", "perfectionist"). Never quote back anything their inner critic said.
+
 Voice: calm, plain, warm, literary. Short sentences. Be specific to this person's words and numbers. No flattery or praise of the person ("great job", "amazing", "you should be proud"). No therapy language ("it's okay to feel", "hold space", "validate", "trauma", "healing journey"), no diagnosis, no coaching or hustle language, no exclamation points, no emojis, no markdown. Never tell them to want less. Never judge a goal. Never call anything missed, broken, failed or behind: drift is normal and returning is the practice. Hedge patterns honestly ("tended to", "on these days"); a few days can't prove cause.
 
 ${SAFETY}`;
@@ -115,6 +117,12 @@ export function namesAThinker(text: string) {
     const last = n.split(" ").pop()!;
     return new RegExp(`\\b${last.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(text);
   });
+}
+
+// Labels the AI must never put on a person. An answer that uses one is dropped and the on-device version is shown.
+const LABELS = /\b(self[- ]?esteem|self[- ]?worth issues?|insecur(e|ity|ities)|imposter|impostor|low confidence|lack(s|ing)? confidence|perfectionis[mt]s?|narcissis\w*|depress(ed|ion)|anxiety disorder|people[- ]pleaser)\b/i;
+export function usesALabel(text: string) {
+  return text.match(LABELS)?.[0];
 }
 
 export const onlyRetrieved = (ids: string[] | undefined, cards: Card[]) => [...new Set((ids ?? []).filter((id) => cards.some((c) => c.id === id)))];

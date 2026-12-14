@@ -3,10 +3,11 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/lib/db";
-import { useCheckins, useLoops, useNights, useValues } from "@/lib/hooks";
+import { useCheckins, useLoops, useNights, usePromise, useSupportDay, useValues } from "@/lib/hooks";
+import { PromiseMark } from "@/components/PromiseBits";
 import { daysInMonth, formatLong, todayStr } from "@/lib/dates";
 import { dayValueOf, isEvening } from "@/lib/values";
-import { addLoop, nightId, saveNight, setDayValues, updateLoop } from "@/lib/store";
+import { addLoop, markSupportDay, nightId, saveNight, setDayValues, updateLoop } from "@/lib/store";
 import { suggestsDistress } from "@/lib/safety";
 import type { Night } from "@/lib/types";
 import HorizonLine from "@/components/HorizonLine";
@@ -36,6 +37,11 @@ export default function NightPage() {
     setForm({ wins: night?.wins?.length ? [...night.wins, "", "", ""].slice(0, 3) : ["", "", ""], connection: night?.connection ?? "", drift: night?.drift ?? "" });
     setLived(todayCheckin?.evidence ?? "");
   }, [form, night, checkins, todayCheckin]);
+  const promise = usePromise(today);
+  const supportDay = useSupportDay(today);
+  // once the support note has shown, it's remembered for the day: no more critic-facing prompts until tomorrow
+  const heavyNow = !!form && suggestsDistress([...form.wins, form.connection, form.drift, lived, ...(loops ?? []).map((l) => `${l.text} ${l.firstMove ?? ""}`)]);
+  useEffect(() => { if (heavyNow) void markSupportDay(today); }, [heavyNow, today]);
 
   const practiced = useMemo(() => {
     if (!checkins || !nights) return 0;
@@ -152,6 +158,8 @@ export default function NightPage() {
           onChange={(e) => setForm({ ...form, connection: e.target.value })} onBlur={() => save({ connection: form.connection.trim() })} />
       </section>
 
+      {promise && <PromiseMark entry={promise} heading="This morning's promise" />}
+
       {value && todayCheckin && (
         <section aria-labelledby="vr-h" className="card space-y-4">
           <div>
@@ -164,12 +172,17 @@ export default function NightPage() {
             <input id="lived" className="field serif" value={lived} maxLength={280} placeholder="Even a small moment…"
               onChange={(e) => setLived(e.target.value)} onBlur={() => { if (lived.trim() !== (todayCheckin.evidence ?? "")) void setDayValues(todayCheckin.id, { evidence: lived }); }} />
           </div>
-          <div>
-            <label htmlFor="drift" className="mb-2 block text-[15px]">Where did I drift? <span className="text-muted">(optional)</span></label>
-            <input id="drift" className="field serif" value={form.drift} maxLength={280} placeholder="No judgement, just noticing…"
-              onChange={(e) => setForm({ ...form, drift: e.target.value })} onBlur={() => save({ drift: form.drift.trim() })} />
-          </div>
-          <p className="text-sm text-muted">Drifting is normal. Coming back is the practice.</p>
+          {/* on a day the support note showed, "Where did I drift?" waits for another day */}
+          {(!supportDay || form.drift) && (
+            <>
+              <div>
+                <label htmlFor="drift" className="mb-2 block text-[15px]">Where did I drift? <span className="text-muted">(optional)</span></label>
+                <input id="drift" className="field serif" value={form.drift} maxLength={280} placeholder="No judgement, just noticing…"
+                  onChange={(e) => setForm({ ...form, drift: e.target.value })} onBlur={() => save({ drift: form.drift.trim() })} />
+              </div>
+              <p className="text-sm text-muted">Drifting is normal. Coming back is the practice.</p>
+            </>
+          )}
         </section>
       )}
 

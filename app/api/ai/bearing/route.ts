@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { aiFailure, AIError, capSentences, grounded, identify, namesAThinker, onlyRetrieved, recordUsage, renderCards, usageSince } from "@/lib/ai-server";
+import { aiFailure, AIError, capSentences, grounded, identify, namesAThinker, onlyRetrieved, usesALabel, recordUsage, renderCards, usageSince } from "@/lib/ai-server";
 import { cleanValues, parseBody, QuadrantIn, ValueIn, valuesBlock } from "@/lib/ai-shared";
 import { retrieve } from "@/lib/library";
 import { quoteCandidates } from "@/lib/quotes";
@@ -13,6 +13,7 @@ const In = z.object({
   recentPractices: z.array(z.string()).max(30).default([]),
   recentlyShown: z.array(z.string()).max(30).default([]),
   recentQuotes: z.array(z.string()).max(80).default([]),
+  voice: z.number().int().min(1).max(10).optional(),
 });
 const Out = z.object({ text: z.string(), card_id: z.string(), quote_id: z.string() });
 
@@ -33,7 +34,7 @@ export async function POST(req: Request) {
     if ((await usageSince(id.who, "bearing", 24)).count >= 3) return Response.json({ error: "daily_cap" }, { status: 429 });
     const values = cleanValues(b.values);
     const floor = b.floor ? cleanValues([b.floor])[0] : undefined;
-    const cards = retrieve({ value: floor?.name, otherValues: values.map((v) => v.name), quadrant: b.quadrant, recentPractices: b.recentPractices as PracticeId[], recentlyShown: b.recentlyShown, seed: b.date });
+    const cards = retrieve({ value: floor?.name, otherValues: values.map((v) => v.name), quadrant: b.quadrant, recentPractices: b.recentPractices as PracticeId[], recentlyShown: b.recentlyShown, seed: b.date, voice: b.voice });
     // up to 3 bank entries the server chose; the model sees text and id only, never the author
     const quotes = quoteCandidates({ value: floor?.name, quadrant: b.quadrant, seed: b.date, exclude: b.recentQuotes });
     const quoteBlock = `<quotes>\n${quotes.map((q) => `<quote id="${q.id}">${q.text}</quote>`).join("\n")}\n</quotes>`;
@@ -44,6 +45,8 @@ export async function POST(req: Request) {
     if (!cardIds.length) throw new AIError("ungrounded", `card id not retrieved: ${out.card_id}`);
     const named = namesAThinker(text);
     if (named) throw new AIError("ungrounded", `named ${named}`);
+    const label = usesALabel(text);
+    if (label) throw new AIError("ungrounded", `used a label: ${label}`);
     // only an id the server offered; and the model's own sentences mustn't carry the line's words
     const quote = quotes.find((q) => q.id === out.quote_id);
     if (quote && echoes(text, quote.text)) throw new AIError("ungrounded", `echoed quote ${quote.id}`);

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { aiFailure, AIError, capWords, clip, grounded, identify, namesAThinker, onlyRetrieved, recordUsage, renderCards, usageSince } from "@/lib/ai-server";
+import { aiFailure, AIError, capWords, clip, grounded, identify, namesAThinker, onlyRetrieved, usesALabel, recordUsage, renderCards, usageSince } from "@/lib/ai-server";
 import { cleanValues, parseBody, QuadrantIn, ValueIn, valuesBlock } from "@/lib/ai-shared";
 import { retrieve } from "@/lib/library";
 import { suggestsDistress } from "@/lib/safety";
@@ -39,6 +39,8 @@ export async function POST(req: Request) {
     const body = capWords(out.body, 340);
     const named = namesAThinker(body);
     if (named) throw new AIError("ungrounded", `named ${named}`);
+    const label = usesALabel(body);
+    if (label) throw new AIError("ungrounded", `used a label: ${label}`);
     await recordUsage(id.who, "season");
     return Response.json({ body, cardIds: onlyRetrieved(out.card_ids, cards).slice(0, 2) });
   } catch (e) {

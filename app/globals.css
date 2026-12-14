@@ -16,6 +16,8 @@
   /* chart series, validated for colorblind separation against the surface */
   --chart-drive: 176 109 22;
   --chart-peace: 0 136 163;
+  /* Voice: indigo, separated from Drive and Peace by ΔE ≥ 12 under protan, deutan and tritan simulation */
+  --chart-voice: 91 74 158;
   /* sea green deep enough for a dot or fill on paper (3:1 for shapes; plain sea is 2.4:1) */
   --sea-dot: 94 148 136;
   /* quadrant dots on the Tide calendar. Validated for colorblind separation; Fog is a deliberate neutral, and shape carries identity too. */
@@ -39,6 +41,7 @@
   --on-deep: 11 22 38;
   --chart-drive: 196 133 46;
   --chart-peace: 43 166 179;
+  --chart-voice: 179 166 245;
   --sea-dot: 143 189 179;
   --q-ballast: 47 160 136;
   --q-grind: 196 133 42;

@@ -38,6 +38,12 @@ export interface Practice {
   needsValues?: boolean;
   /** show the person's values and definitions above the form */
   showValues?: boolean;
+  /** one slow breath, showing this field's text, before moving on ("Let it land") */
+  breathOn?: string;
+  /** asks the person to face the inner critic; skipped for the rest of a day the support note showed */
+  criticFacing?: boolean;
+  /** part of the self-worth group the selector favors on a Voice day of 4 or lower */
+  worth?: boolean;
 }
 
 export const PRACTICES: Record<PracticeId, Practice> = {
@@ -88,14 +94,16 @@ export const PRACTICES: Record<PracticeId, Practice> = {
   },
   advocate_reply: {
     id: "advocate_reply",
-    title: "Advocate's reply",
+    title: "Name the critic",
     blurb: "Answer your inner critic, from your side",
-    prompt: "Write down one thing your inner critic said to you recently, word for word. Then answer it the way your best coach or most loyal friend would: honest, specific, on your side.",
+    prompt: "Write down the line from your inner critic that stuck with you today, word for word. Then answer it the way your best advocate would: honest, specific, on your side.",
     fields: [
       { key: "critic", label: "What the critic said, word for word", placeholder: "You always…", required: true },
       { key: "advocate", label: "What your advocate says back", placeholder: "That's not the whole story. Here's what's true…", long: true, required: true, isBody: true },
     ],
-    why: "The critic's lines usually go unchallenged. Writing a reply gives the other side a voice, and the reply gets easier to hear with practice.",
+    criticFacing: true,
+    worth: true,
+    why: "The critic's lines usually go unchallenged. Writing a reply gives the other side a voice, and the reply gets easier to hear with practice. The critic's line stays on your device's record only: it's never sent to the AI.",
   },
   use_name: {
     id: "use_name",
@@ -107,6 +115,7 @@ export const PRACTICES: Record<PracticeId, Practice> = {
       { key: "talk", label: "Talk yourself through it, by name", placeholder: "{name}, you've handled harder than this…", long: true, required: true, isBody: true },
     ],
     subjectKey: "situation",
+    worth: true,
     why: "Using your own name gives you a little distance, as if advising a friend. Studies of distanced self-talk (Kross et al., 2014) found it eased stress and helped people perform under pressure.",
   },
   evidence_file: {
@@ -119,7 +128,9 @@ export const PRACTICES: Record<PracticeId, Practice> = {
       { key: "evidence", label: "Three times you already did something like it", placeholder: "1.\n2.\n3.", long: true, required: true, isBody: true },
     ],
     subjectKey: "claim",
-    why: "Belief built on your own track record holds better than pep talk. This keeps a file you can come back to.",
+    criticFacing: true,
+    worth: true,
+    why: "Belief built on your own track record holds better than pep talk. Everything you write here goes into your evidence file, to open on hard days.",
   },
   self_friend: {
     id: "self_friend",
@@ -131,6 +142,8 @@ export const PRACTICES: Record<PracticeId, Practice> = {
       { key: "friend", label: "What you'd tell a friend, said to yourself", placeholder: "Anyone carrying what you're carrying could slip here. What matters next is…", long: true, required: true, isBody: true },
     ],
     subjectKey: "setback",
+    criticFacing: true,
+    worth: true,
     why: "Self-compassion research (Kristin Neff) suggests kindness after a setback doesn't lower your standards. People who practise it tend to try again sooner.",
   },
   past_self: {
@@ -321,6 +334,86 @@ export const PRACTICES: Record<PracticeId, Practice> = {
     subjectKey: "result",
     why: "Results depend on things you don't control. Values don't, so they're the part of a bad day you get to keep.",
   },
+  worth_not_won: {
+    id: "worth_not_won",
+    title: "Worth, not won",
+    blurb: "Proud of something no scoreboard counts",
+    prompt: "Name something you're proud of that has nothing to do with a result.",
+    fields: [
+      { key: "proud", label: "What you're proud of", placeholder: "How I talked to my son when I was tired. That I told the truth in the meeting…", long: true, required: true, isBody: true },
+    ],
+    worth: true,
+    why: "A ship's worth isn't its last voyage. It's how it's built. This keeps a record of the building, apart from the scoreboard.",
+  },
+  why_it_matters: {
+    id: "why_it_matters",
+    title: "Why it matters",
+    blurb: "One of your values, and why it's yours",
+    needsValues: true,
+    showValues: true,
+    prompt: "Choose one of your values. Write a few sentences about why it matters to you, and a time you lived it.",
+    fields: [
+      { key: "value", label: "Which value?", kind: "value", required: true },
+      { key: "why", label: "Why it matters to you", placeholder: "Because when I was twelve…", long: true, required: true, isBody: true },
+      { key: "time", label: "A time you lived it", placeholder: "Last spring, when…", long: true },
+    ],
+    subjectKey: "value",
+    worth: true,
+    why: "Writing about why a value matters to you, especially before something high-stakes or after a setback, is a long-studied exercise in social psychology, often called values affirmation.",
+  },
+  promise: {
+    id: "promise",
+    title: "A promise to yourself",
+    blurb: "One small promise, kept or changed by tonight",
+    prompt: "Make one small, specific promise to yourself for today. This evening you'll mark it kept, or that you changed course.",
+    fields: [
+      { key: "promise", label: "Today I promise myself…", placeholder: "I'll take a real lunch break, away from the desk.", required: true, isBody: true },
+    ],
+    worth: true,
+    why: "Trust in yourself is built the way trust in anyone is: small promises, kept. Changing course is allowed. It's still a decision you made.",
+  },
+  standards: {
+    id: "standards",
+    title: "Standards, not conditions",
+    blurb: "Keep the bar. Drop the condition.",
+    prompt: "Where are you holding a high standard? Where have you made your worth conditional on meeting it?",
+    fields: [
+      { key: "standard", label: "The standard you're holding", placeholder: "Every deck I ship is tight. I run the full plan…", required: true },
+      { key: "condition", label: "Where your worth got tied to it", placeholder: "If the deck lands badly, I feel like I'm…", long: true, required: true },
+      { key: "without", label: "The same standard, without the condition", placeholder: "I'll keep the bar for the deck. I'm not the deck.", long: true, required: true, isBody: true },
+    ],
+    subjectKey: "standard",
+    criticFacing: true,
+    worth: true,
+    why: "High standards and steady worth can live together. The trouble starts when the standard becomes a condition for being okay. This keeps the ambition and drops the condition.",
+  },
+  let_it_land: {
+    id: "let_it_land",
+    title: "Let it land",
+    blurb: "Praise you received, kept instead of deflected",
+    prompt: "Write down one piece of praise, thanks or recognition you received recently, word for word if you can. Then take one breath with it before you move on.",
+    fields: [
+      { key: "words", label: "What they said", placeholder: "You made that meeting easy for everyone…", long: true, required: true, isBody: true },
+      { key: "who", label: "Who said it", placeholder: "Dana, after the review" },
+    ],
+    subjectKey: "who",
+    breathOn: "words",
+    worth: true,
+    why: "Praise usually gets deflected before it's heard. Writing it down and pausing on it lets it count. It goes into your evidence file.",
+  },
+  strengths: {
+    id: "strengths",
+    title: "Strengths on duty",
+    blurb: "A strength that showed up today",
+    prompt: "Which of your strengths showed up today, even in something small?",
+    fields: [
+      { key: "strength", label: "The strength", placeholder: "Patience, a good eye, staying calm…", required: true },
+      { key: "where", label: "Where it showed up", placeholder: "When the build broke at 4pm, I…", long: true, required: true, isBody: true },
+    ],
+    subjectKey: "strength",
+    worth: true,
+    why: "Strengths tend to go unnoticed because they feel easy. Naming one in an ordinary moment shows you what you're built from.",
+  },
   enough_line: {
     id: "enough_line",
     title: "Enough Line check",
@@ -336,7 +429,7 @@ export const PRACTICES: Record<PracticeId, Practice> = {
   },
 };
 
-export const PRACTICE_ORDER: PracticeId[] = ["past_self", "mental_subtraction", "win_thank", "grind", "invisible_chain", "enough_line", "counted_days", "play", "control", "one_move", "future_pull", "whose_hunger", "advocate_reply", "use_name", "evidence_file", "self_friend", "lived_value", "easier_self", "held_value", "values_conflict", "drift_check", "values_not_outcomes"];
+export const PRACTICE_ORDER: PracticeId[] = ["past_self", "mental_subtraction", "win_thank", "grind", "invisible_chain", "enough_line", "counted_days", "play", "control", "one_move", "future_pull", "whose_hunger", "advocate_reply", "use_name", "evidence_file", "self_friend", "worth_not_won", "why_it_matters", "promise", "standards", "let_it_land", "strengths", "lived_value", "easier_self", "held_value", "values_conflict", "drift_check", "values_not_outcomes"];
 
 export function availablePractices(opts: { countedDays: boolean; hasEnough: boolean; hasValues?: boolean }) {
   return PRACTICE_ORDER.filter((id) => {

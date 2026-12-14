@@ -7,7 +7,7 @@ export default function AiExplainer() {
         <p className="font-medium">What is sent, and only when a feature runs</p>
         <p className="mt-1 text-muted">From this device, through Ballast's server, to Anthropic's Claude API:</p>
         <ul className="mt-2 list-disc space-y-1 pl-5">
-          <li><span className="font-medium">Bearing</span> (once a day): the value you carry today and its definition, your other values, and which quadrant today's dials land in.</li>
+          <li><span className="font-medium">Bearing</span> (once a day): the value you carry today and its definition, your other values, which quadrant today's dials land in, and your Voice dial.</li>
           <li><span className="font-medium">Weekly reflection</span>: that week's dials, entries, Sails and evidence lines, and your values.</li>
           <li><span className="font-medium">Ask Ballast</span>: your question, your values, and the last seven days of dials, evidence lines and Sails.</li>
           <li><span className="font-medium">Season review</span>: that season's numbers, your values and your evidence lines.</li>

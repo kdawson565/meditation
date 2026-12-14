@@ -1,5 +1,48 @@
 # Changelog
 
+## Your worth isn't on the scoreboard (2026-12-14)
+
+- **Six new practices**, all marked as self-worth practices:
+  - **Worth, not won:** something you're proud of that has nothing to do with a result.
+  - **Why it matters:** pick one of your values and write why it's yours.
+  - **A promise to yourself:** set in the morning, marked at night.
+  - **Standards, not conditions:** keep the bar, drop the condition.
+  - **Let it land:** write down praise you received, then one breath with it on screen.
+  - **Strengths on duty:** one strength that showed up today.
+- **Name the critic** replaces Advocate's reply. It keeps the same id, so old entries still show. You write the critic's line word for word, then answer it as your advocate. The critic's line is never sent to the AI.
+- **Promises:**
+  - Tonight's screen shows "This morning's promise" with **Kept** or **Changed course** and an optional why. There are no failure states.
+  - If you didn't mark it, Today asks once the next morning ("Yesterday's promise"), then it drops off.
+  - New columns `promise_result` and `promise_note` (migration `0013`).
+- **Low Voice (4 or under):**
+  - The picker offers self-worth practices, least recently used first. It never comments on the score.
+  - After a Sail that didn't land, it offers Why it matters.
+  - Worth cards get +2 in Library and Bearing retrieval.
+  - Today shows a quiet link to your evidence file.
+- **Your evidence file** (`/evidence`):
+  - A running record, newest first, of Evidence file entries, kept promises, Let it land, Worth not won, and the advocate's side of Name the critic.
+  - It never shows the critic's side or changed-course promises.
+  - Linked from Tide, the You page, and Today on a low-Voice day.
+- **Promises kept this month:** a count, kept only, on Tide and the Tide Report. No ratios, totals of changed promises, or percentages.
+- **Voice on the chart:** the trend chart on Tide and Map is now Drive, Peace and Voice. Voice is a new indigo `--chart-voice`, checked for color-blind separation in light and dark. Labels sit next to the lines, and the table view has a Voice column.
+- **Library:**
+  - New optional `themes: [worth]` field, checked by the build.
+  - A Worth section in By theme, headed "Your worth isn't on the scoreboard."
+  - Six DRAFT worth cards.
+- **Quote bank:** each new practice is linked to 4 or 5 existing entries. No new quotes.
+- **AI:**
+  - New rule: point to the person's own evidence, never praise, never use labels.
+  - A code check drops any Bearing, reflection, Ask or season answer that uses a label (self-esteem, insecure, imposter, low confidence, perfectionist…) and falls back to the on-device version.
+  - The weekly reflection gets the number of promises kept that week.
+  - The practice-picking AI is told never to mention the Voice score.
+- **Safety:**
+  - When the support note shows (on Today or tonight), the day is marked as a support day.
+  - For the rest of that day, practices that face the inner critic (Name the critic, Evidence file, Talk to yourself like a friend, Standards not conditions) aren't offered, and tonight's "Where did I drift?" is hidden.
+  - The support-day mark stays on this device and doesn't sync.
+- **Privacy:** promises and the new practices are ordinary entries: stored on your device first, synced, in both exports, and deleted with your data. No analytics.
+- **Sample data:** a harder Voice week about three weeks back and its recovery; 13 promises (most kept, some changed, yesterday's left unmarked); Let it land, Name the critic, Worth not won, Strengths, Standards and Why it matters entries.
+- Service worker is now `ballast-v6`, and `/evidence` works offline.
+
 ## Quote bank (2026-12-02)
 
 - **A real quote bank** in `content/quotes/quotes.json`: 58 entries from 13 thinkers, now including Mark Twain and Warren Buffett.

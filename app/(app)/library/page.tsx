@@ -5,7 +5,7 @@ import { useCheckins, useEntries, useSavedCards, useValues } from "@/lib/hooks";
 import { addDays, todayStr } from "@/lib/dates";
 import { coreValues } from "@/lib/values";
 import { quadrantsByDate } from "@/lib/tide";
-import { CARD_VALUES, CARDS, cardById, retrieve, THEMES } from "@/lib/library";
+import { CARD_VALUES, CARDS, cardById, retrieve, THEMES, WORTH_THEME } from "@/lib/library";
 import type { Quadrant } from "@/lib/quadrant";
 import HorizonLine from "@/components/HorizonLine";
 import Segmented from "@/components/Segmented";
@@ -28,7 +28,7 @@ export default function LibraryPage() {
     const floor = allValues.find((v) => v.id === latest?.floorValueId)?.name;
     const quadrant = latest ? quadrantsByDate(checkins).get(latest.localDate) : undefined;
     const recentPractices = entries.filter((e) => e.localDate >= addDays(today, -7)).map((e) => e.practice);
-    const forToday = retrieve({ value: floor, otherValues: values.map((v) => v.name), quadrant, recentPractices, seed: today }, { min: 2, max: 3 });
+    const forToday = retrieve({ value: floor, otherValues: values.map((v) => v.name), quadrant, recentPractices, seed: today, voice: latest?.voice }, { min: 2, max: 3 });
     return { values, mine: new Set(values.map((v) => v.name.toLowerCase())), forToday, floor, quadrant };
   }, [checkins, entries, allValues, today]);
 
@@ -88,6 +88,14 @@ export default function LibraryPage() {
 
         {view === "theme" && (
           <div className="mt-5 space-y-8">
+            {CARDS.some((c) => c.themes?.includes("worth")) && (
+              <section aria-labelledby="th-worth">
+                <p className="eyebrow">Worth</p>
+                <h3 id="th-worth" className="mt-1 font-serif text-xl">{WORTH_THEME.name}</h3>
+                <p className="text-sm text-muted">{WORTH_THEME.line}</p>
+                <ul className="mt-3 space-y-3">{CARDS.filter((c) => c.themes?.includes("worth")).map((c) => <CardRow key={c.id} card={c} mine={ctx.mine} saved={savedIds.has(c.id)} />)}</ul>
+              </section>
+            )}
             {(Object.keys(THEMES) as Quadrant[]).map((q) => {
               const cards = CARDS.filter((c) => c.quadrants.includes(q));
               if (!cards.length) return null;

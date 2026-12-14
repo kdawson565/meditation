@@ -31,3 +31,11 @@ export function useLoops(localDate: string) {
 export function useValues() {
   return useLiveQuery(() => db.values.orderBy("position").toArray(), []);
 }
+/** The support note showed today (kept on this device only). */
+export function useSupportDay(localDate: string) {
+  return useLiveQuery(async () => !!(await db.meta.get(`support-${localDate}`)), [localDate]);
+}
+/** The promise made on a date, if any. */
+export function usePromise(localDate: string) {
+  return useLiveQuery(async () => (await db.entries.where("localDate").equals(localDate).toArray()).find((e) => e.practice === "promise" && !e.deletedAt) ?? null, [localDate]);
+}

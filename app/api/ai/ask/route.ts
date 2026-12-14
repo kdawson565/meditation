@@ -1,6 +1,6 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
-import { aiFailure, AIError, capWords, clip, grounded, identify, namesAThinker, onlyRetrieved, recordUsage, renderCards, usageSince } from "@/lib/ai-server";
+import { aiFailure, AIError, capWords, clip, grounded, identify, namesAThinker, onlyRetrieved, usesALabel, recordUsage, renderCards, usageSince } from "@/lib/ai-server";
 import { cleanPractices, cleanValues, parseBody, practicesBlock, QuadrantIn, ValueIn, valuesBlock } from "@/lib/ai-shared";
 import { cardById, retrieve, type Card } from "@/lib/library";
 import { suggestsDistress } from "@/lib/safety";
@@ -87,6 +87,8 @@ export async function POST(req: Request) {
     answer = capWords(answer, 100);
     const named = namesAThinker(`${answer} ${out.question ?? ""}`);
     if (named) throw new AIError("ungrounded", `named ${named}`);
+    const label = usesALabel(`${answer} ${out.question ?? ""}`);
+    if (label) throw new AIError("ungrounded", `used a label: ${label}`);
     const cardId = onlyRetrieved(out.card_id ? [out.card_id] : [], offered)[0] ?? null;
     const practiceId = out.practice_id && available.includes(out.practice_id as PracticeId) ? out.practice_id : null;
     await recordUsage(id.who, "ask", b.sessionId);

@@ -2,13 +2,14 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { db } from "@/lib/db";
-import { useCheckins, useEntries, useNights, useProfile, useValues } from "@/lib/hooks";
+import { useCheckins, useEntries, useNights, useProfile, usePromise, useSupportDay, useValues } from "@/lib/hooks";
+import { PromiseMark } from "@/components/PromiseBits";
 import { addDays, addMonths, daysInMonth, formatLong, greeting, todayStr } from "@/lib/dates";
 import { PRACTICES, availablePractices } from "@/lib/practices";
 import { midlines, quadrantOf } from "@/lib/quadrant";
 import { suggestPractice } from "@/lib/selection";
 import { pickResurfacing, type Resurfacing } from "@/lib/resurface";
-import { recordBearingQuote, saveAiOutput, saveCheckin, saveEntry, setAfter, setDayValues, setSailAdvocate, setSailResult } from "@/lib/store";
+import { markSupportDay, recordBearingQuote, saveAiOutput, saveCheckin, saveEntry, setAfter, setDayValues, setSailAdvocate, setSailResult } from "@/lib/store";
 import { coreValues, dayValueOf, isEvening, unsureSails } from "@/lib/values";
 import { DayValuePicker, EvidenceCard, ValueChips, ValuesInvite } from "@/components/ValueBits";
 import { EveningCard, LoopsCarry } from "@/components/NightBits";
@@ -38,6 +39,13 @@ export default function TodayPage() {
   const today = todayStr();
 
   const [step, setStep] = useState<Step>("dials");
+  const supportDay = useSupportDay(today);
+  // yesterday's promise, asked about once this morning if the evening didn't mark it
+  const yPromise = usePromise(addDays(today, -1));
+  const [askPromise, setAskPromise] = useState<string | null>(null);
+  useEffect(() => { if (yPromise && !yPromise.promiseResult && askPromise === null) setAskPromise(yPromise.id); }, [yPromise, askPromise]);
+  // "Let it land": one breath with their words before moving on
+  const [landing, setLanding] = useState(false);
   const [adding, setAdding] = useState(false);
   const [drive, setDrive] = useState<number | null>(null);
   const [peace, setPeace] = useState<number | null>(null);
@@ -129,8 +137,8 @@ export default function TodayPage() {
   }, [entries, checkins, today]);
 
   const suggestion = useMemo(
-    () => (drive != null && peace != null && entries ? suggestPractice({ drive, peace, voice, today, entries, mid, unsureSails: unsureSails(entries, addDays(today, -14)), setback, hasValues: values.length > 0, countedDays: profile?.countedDays, hasEnough: Object.values(profile?.enough ?? {}).some(Boolean) }) : null),
-    [drive, peace, voice, entries, today, mid, profile, setback, values],
+    () => (drive != null && peace != null && entries ? suggestPractice({ drive, peace, voice, today, entries, mid, unsureSails: unsureSails(entries, addDays(today, -14)), setback, hasValues: values.length > 0, countedDays: profile?.countedDays, hasEnough: Object.values(profile?.enough ?? {}).some(Boolean), supportDay: !!supportDay }) : null),
+    [drive, peace, voice, entries, today, mid, profile, setback, values, supportDay],
   );
   const base = aiPick ?? suggestion;
   const activePractice = practice ?? base?.practice ?? "past_self";
@@ -201,7 +209,9 @@ export default function TodayPage() {
       resurfaceOn: p.checkBack ? addMonths(today, p.checkBack[checkBack].months) : undefined,
     });
     await persistValue(c);
-    setDistress(suggestsDistress([...Object.values(clean), sail, floor]));
+    const heavy = suggestsDistress([...Object.values(clean), sail, floor]);
+    setDistress(heavy);
+    if (heavy) await markSupportDay(today);
     const shown = await db.resurfaced.toArray();
     const r = pickResurfacing({ entries: await db.entries.toArray(), shown, today, peace: c.peace, enough: profile!.enough, excludeId: entry.id });
     if (r?.kind === "entry") await db.resurfaced.put({ entryId: r.entry.id, shownOn: today });
@@ -233,6 +243,7 @@ export default function TodayPage() {
       recentPractices: entries!.filter((e) => e.localDate >= weekAgo).map((e) => e.practice),
       recentlyShown,
       recentQuotes,
+      voice,
     });
     if (r.ok) {
       await saveAiOutput({ id, kind: "bearing", body: r.data.text, cardIds: r.data.cardIds, data: r.data.quoteId ? { quoteId: r.data.quoteId } : undefined });
@@ -248,7 +259,8 @@ export default function TodayPage() {
     if (profile!.aiConsent) void makeBearing(carried);
     // Ask Claude while the breath gate runs; if it doesn't answer in time, the rule-based pick stands.
     if (profile!.aiConsent) {
-      const avail = availablePractices({ countedDays: profile!.countedDays, hasEnough: Object.values(profile!.enough).some(Boolean), hasValues: values.length > 0 });
+      // on a day the support note showed, nothing that faces the inner critic is offered
+      const avail = availablePractices({ countedDays: profile!.countedDays, hasEnough: Object.values(profile!.enough).some(Boolean), hasValues: values.length > 0 }).filter((id) => !(supportDay && PRACTICES[id].criticFacing));
       void callAI<{ practice: PracticeId; reason: string }>("/api/ai/next-practice", {
         drive, peace, voice, setback,
         days: checkins!.slice(-14).map((c) => ({ date: c.localDate, drive: c.drive, peace: c.peace, voice: c.voice, peaceAfter: c.peaceAfter, driveAfter: c.driveAfter })),
@@ -273,6 +285,8 @@ export default function TodayPage() {
         {profile.aiConsent && <Bearing today={today} />}
         {isEvening() && <EveningCard today={today} />}
         {!isEvening() && <LoopsCarry today={today} />}
+        {askPromise && yPromise?.id === askPromise && !isEvening() && <PromiseMark entry={yPromise} heading="Yesterday's promise" quiet />}
+        {todayCheckin?.voice != null && todayCheckin.voice <= 4 && <EvidenceLink />}
         <section aria-labelledby="logged-h" className="card space-y-5">
           <div>
             <p id="logged-h" className="eyebrow">Today is logged</p>
@@ -373,6 +387,7 @@ export default function TodayPage() {
         {profile.aiConsent && <Bearing today={today} />}
         {isEvening() && <EveningCard today={today} />}
         <LoopsCarry today={today} />
+        {askPromise && yPromise?.id === askPromise && !isEvening() && <PromiseMark entry={yPromise} heading="Yesterday's promise" quiet />}
         {invite}
         <Nudges />
         {sailEntry && <SailCheck entry={sailEntry} today={today} answer={sailAnswer} carried={dayValueOf(checkins.find((c) => c.localDate === sailEntry.localDate), allValues)} onAnswer={(r) => { setSailAnswer(r); void setSailResult(sailEntry.id, r); }} onAdvocate={(t) => void setSailAdvocate(sailEntry.id, t)} />}
@@ -430,6 +445,9 @@ export default function TodayPage() {
   }
 
   // ───── practice
+  if (step === "practice" && landing && p.breathOn) {
+    return <BreathGate breaths={1} caption={fields[p.breathOn]?.trim()} onDone={() => { setLanding(false); setStep("intention"); }} />;
+  }
   if (step === "practice") {
     return (
       <div className="fade-in space-y-7">
@@ -508,7 +526,9 @@ export default function TodayPage() {
           <TagInput value={tags} onChange={setTags} />
         </div>
 
-        <button className="btn w-full sm:w-auto" disabled={!requiredOk} onClick={() => setStep("intention")}>
+        {voice <= 4 && <EvidenceLink />}
+
+        <button className="btn w-full sm:w-auto" disabled={!requiredOk} onClick={() => (p.breathOn && fields[p.breathOn]?.trim() ? setLanding(true) : setStep("intention"))}>
           Continue
         </button>
       </div>
@@ -604,5 +624,15 @@ function Header({ name }: { name: string }) {
       </h1>
       <HorizonLine className="mt-4" tick={Math.min(1, Math.max(0, (h - 5) / 17))} />
     </header>
+  );
+}
+
+/** A quiet way into the evidence file on a low-Voice day. It never says why it's here. */
+function EvidenceLink() {
+  return (
+    <p className="text-[15px]">
+      <Link href="/evidence" className="text-brass-ink underline underline-offset-4">Your evidence file</Link>
+      <span className="text-muted"> · what you've kept, done and been told</span>
+    </p>
   );
 }

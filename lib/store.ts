@@ -2,7 +2,7 @@ import { db, now } from "./db";
 import { scheduleSync } from "./sync";
 import { uid } from "./dates";
 import { entryById, pickQuote, quoteViewId, type PickInput } from "./quotes";
-import type { QuoteView } from "./types";
+import type { PromiseResult, QuoteView } from "./types";
 import type { AiOutput, Loop, Night, PracticeId, Audit, Checkin, Entry, EnoughLine, LedgerItem, Profile, Reflection, SailResult, Thank, Value } from "./types";
 import { addDays, todayStr } from "./dates";
 
@@ -59,6 +59,12 @@ export async function saveEntry(e: Omit<Entry, "id" | "createdAt" | "updatedAt" 
 
 export async function setSailResult(entryId: string, sailResult: SailResult) {
   await db.entries.update(entryId, { sailResult, updatedAt: now(), dirty: 1 });
+  scheduleSync();
+}
+
+/** "A promise to yourself": kept, or changed course. Only those two. Picking the same one again clears it. */
+export async function setPromiseResult(entryId: string, patch: { promiseResult?: PromiseResult; promiseNote?: string }) {
+  await db.entries.update(entryId, { ...patch, updatedAt: now(), dirty: 1 });
   scheduleSync();
 }
 
@@ -243,4 +249,15 @@ export async function recordBearingQuote(localDate: string, quoteId: string) {
   const t = now();
   await db.quoteViews.put({ id: quoteViewId(localDate, "bearing"), localDate, quoteId, practiceId: "bearing", createdAt: t, updatedAt: t, dirty: 1 });
   scheduleSync();
+}
+
+// ───── Support days (on this device)
+
+const supportKey = (localDate: string) => `support-${localDate}`;
+/** The support note showed today. For the rest of the day, no practice that faces the inner critic is suggested. */
+export async function markSupportDay(localDate: string) {
+  if (!(await db.meta.get(supportKey(localDate)))) await db.meta.put({ key: supportKey(localDate), value: now() });
+}
+export async function isSupportDay(localDate: string) {
+  return !!(await db.meta.get(supportKey(localDate)));
 }

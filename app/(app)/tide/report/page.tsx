@@ -10,6 +10,7 @@ import QuadrantMap from "@/components/QuadrantMap";
 import MonthCalendar from "@/components/MonthCalendar";
 import HorizonLine from "@/components/HorizonLine";
 import { TideLegend } from "@/components/DayDot";
+import { promisesKept } from "@/lib/evidence";
 
 /**
  * The Monthly Tide Report: one printable page. Map path, days practiced, values lived.
@@ -32,6 +33,7 @@ function Report() {
   const f = (n: number | null) => (n == null ? "–" : n.toFixed(1));
   const title = monthName(month, true);
 
+  const kept = promisesKept(entries ?? [], month);
   return (
     <article className="fade-in space-y-8 print:space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
@@ -45,6 +47,7 @@ function Report() {
         <HorizonLine className="mt-4 print:mt-2" tick={s.of ? s.practiced / s.of : 0} draw={false} />
         <p className="mt-3 font-serif text-xl print:mt-1"><span className="tabular-nums">{s.practiced}</span> {s.practiced === 1 ? "day" : "days"} practiced{month === monthOf(today) ? " so far" : ""}</p>
         <p className="text-sm text-muted">A number, not a streak.</p>
+        {kept > 0 && <p className="mt-1 text-[15px]"><span className="tabular-nums">{kept}</span> {kept === 1 ? "promise" : "promises"} to yourself kept</p>}
       </header>
 
       {s.practiced === 0 ? <p className="text-[15px] text-muted">No check-ins this month. The next one is simply another place to begin.</p> : <div className="space-y-8 print:grid print:grid-cols-2 print:items-start print:gap-4 print:space-y-0">

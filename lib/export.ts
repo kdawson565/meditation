@@ -91,6 +91,7 @@ export async function exportMarkdown() {
     if (c) out.push(`*Drive ${c.drive} · Peace ${c.peace}${c.peaceAfter ? ` → Peace ${c.peaceAfter}` : ""}${c.driveAfter ? `, Drive ${c.driveAfter} after` : ""}*`);
     out.push("");
     for (const f of p.fields) if (e.fields[f.key]) out.push(`**${f.label}**`, "", e.fields[f.key], "");
+    if (e.promiseResult) out.push(`**Tonight:** ${e.promiseResult === "kept" ? "Kept" : "Changed course"}${e.promiseNote ? `. ${e.promiseNote}` : ""}`, "");
     if (e.sail) out.push(`**Sail:** ${e.sail}${vName(e.sailValue) ? ` (serves: ${vName(e.sailValue)})` : ""}`, "");
     if (e.floor) out.push(`**Floor:** ${e.floor}`, "");
     if (e.tags.length) out.push(`Tags: ${e.tags.map((t) => `#${t}`).join(" ")}`, "");

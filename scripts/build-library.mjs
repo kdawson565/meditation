@@ -9,6 +9,8 @@ const deck = [...readFileSync(join(root, "lib/values.ts"), "utf8").matchAll(/\{ 
 const practiceUnion = readFileSync(join(root, "lib/types.ts"), "utf8").match(/export type PracticeId =([^;]+);/)[1];
 const practices = [...practiceUnion.matchAll(/"([a-z_]+)"/g)].map((m) => m[1]);
 const QUADRANTS = ["ballast", "grind", "harbor", "fog"];
+// optional themes beyond the quadrants. "worth": self-worth cards, favored on a day Voice is 4 or lower
+const EXTRA_THEMES = ["worth"];
 
 function parse(file, text) {
   const m = text.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
@@ -43,6 +45,8 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith(".md") && f !== "RE
   for (const v of values) if (!deck.includes(v)) bad(`value "${v}" isn't in the value deck (lib/values.ts)`);
   if (!quadrants.length) bad(`needs at least one quadrant`);
   for (const q of quadrants) if (!QUADRANTS.includes(q)) bad(`quadrant "${q}" must be one of ${QUADRANTS.join(", ")}`);
+  const themes = meta.themes == null ? [] : arr("themes");
+  for (const t of themes) if (!EXTRA_THEMES.includes(t)) bad(`theme "${t}" must be one of ${EXTRA_THEMES.join(", ")}`);
   if (meta.linked_practice_id && !practices.includes(meta.linked_practice_id)) bad(`linked_practice_id "${meta.linked_practice_id}" isn't a practice`);
   const words = body.split(/\s+/).filter(Boolean).length;
   if (words < 80 || words > 150) bad(`body is ${words} words; it must be 80 to 150`);
@@ -53,7 +57,7 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith(".md") && f !== "RE
   }
   if (/\b(said|wrote|once noted|put it)\b[^.]{0,20}[“"]/i.test(body)) bad(`body looks like it quotes someone. Paraphrase in Ballast's own words`);
   if (/!/.test(body)) bad(`no exclamation points`);
-  cards.push({ id: meta.id, title: meta.title, status: meta.status, values, quadrants, influences, reflection_question: meta.reflection_question, linked_practice_id: meta.linked_practice_id, body, words });
+  cards.push({ id: meta.id, title: meta.title, status: meta.status, values, quadrants, themes, influences, reflection_question: meta.reflection_question, linked_practice_id: meta.linked_practice_id, body, words });
 }
 
 const ids = new Set();

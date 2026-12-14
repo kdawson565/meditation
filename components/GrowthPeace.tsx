@@ -14,10 +14,15 @@ const T = 12;
 const B = 22;
 const DRIVE = "rgb(var(--chart-drive))";
 const PEACE = "rgb(var(--chart-peace))";
+const VOICE = "rgb(var(--chart-voice))";
+const KEYS = ["drive", "peace", "voice"] as const;
+type Key = (typeof KEYS)[number];
+const COLOR: Record<Key, string> = { drive: DRIVE, peace: PEACE, voice: VOICE };
+const NAME: Record<Key, string> = { drive: "Drive", peace: "Peace", voice: "Voice" };
 
 const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
 
-interface Week { start: string; drive: number | null; peace: number | null; days: number; filled: number; sails: number }
+interface Week { start: string; drive: number | null; peace: number | null; voice: number | null; days: number; filled: number; sails: number }
 
 /** Drive and Peace by week, Sails filled by week, and how Peace and Drive looked on value days vs. other days. */
 export default function GrowthPeace({ checkins, entries, hasValues, today, only }: { checkins: Checkin[]; entries: Entry[]; hasValues: boolean; today: string; only?: "trend" }) {
@@ -28,7 +33,7 @@ export default function GrowthPeace({ checkins, entries, hasValues, today, only 
       const end = addDays(start, 6);
       const days = checkins.filter((c) => c.localDate >= start && c.localDate <= end);
       const sails = entries.filter((e) => e.sail && e.sailResult && e.localDate >= start && e.localDate <= end);
-      return { start, drive: avg(days.map((c) => c.drive)), peace: avg(days.map((c) => c.peace)), days: days.length, filled: sails.filter((e) => e.sailResult === "filled").length, sails: sails.length };
+      return { start, drive: avg(days.map((c) => c.drive)), peace: avg(days.map((c) => c.peace)), voice: avg(days.flatMap((c) => (c.voice != null ? [c.voice] : []))), days: days.length, filled: sails.filter((e) => e.sailResult === "filled").length, sails: sails.length };
     });
   }, [checkins, entries, today]);
   const [sel, setSel] = useState<number | null>(null);
@@ -37,7 +42,7 @@ export default function GrowthPeace({ checkins, entries, hasValues, today, only 
 
   const x = (i: number) => L + (i / (WEEKS - 1)) * (W - L - R);
   const y = (v: number) => T + (1 - (v - 1) / 9) * (H - T - B);
-  const path = (key: "drive" | "peace") => {
+  const path = (key: Key) => {
     let d = "";
     let pen = false;
     weeks.forEach((w, i) => {
@@ -48,7 +53,7 @@ export default function GrowthPeace({ checkins, entries, hasValues, today, only 
     });
     return d.trim();
   };
-  const lastIdx = (key: "drive" | "peace") => [...weeks.keys()].reverse().find((i) => weeks[i][key] != null);
+  const lastIdx = (key: Key) => [...weeks.keys()].reverse().find((i) => weeks[i][key] != null);
   const maxFilled = Math.max(1, ...weeks.map((w) => w.sails));
 
   // value days vs. other days, counted only from the first day a value was carried (earlier days can't be value days)
@@ -58,6 +63,9 @@ export default function GrowthPeace({ checkins, entries, hasValues, today, only 
   const other = window_.filter((c) => !livedValue(c));
   const ready = window_.length >= 14 && lived.length >= 5 && other.length >= 5;
   const f = (n: number | null) => (n == null ? "–" : n.toFixed(1));
+  // direct labels at each line's last point, nudged apart so they never overlap
+  const labels = KEYS.flatMap((k) => { const i = lastIdx(k); return i == null ? [] : [{ k, i, y: y(weeks[i][k]!) + 4 }]; }).sort((a, b) => a.y - b.y);
+  for (let n = 1; n < labels.length; n++) if (labels[n].y - labels[n - 1].y < 12) labels[n].y = labels[n - 1].y + 12;
 
   const hit = (i: number, label: string) => (
     <rect key={i} x={x(i) - (W - L - R) / (WEEKS - 1) / 2} y={0} width={(W - L - R) / (WEEKS - 1)} height={H} fill="transparent" style={{ cursor: "pointer" }}
@@ -67,13 +75,12 @@ export default function GrowthPeace({ checkins, entries, hasValues, today, only 
   return (
     <div className="space-y-8">
       <section aria-labelledby="gp-trend">
-        <h2 id="gp-trend" className="font-serif text-xl">Drive and Peace, by week</h2>
-        <p className="mt-1 text-[15px] text-muted">Weekly averages, last 12 weeks. Growth shows up as Drive that holds while Peace rises.</p>
-        <ul className="mt-3 flex gap-5 text-sm" aria-label="Legend">
-          <li className="flex items-center gap-2"><span aria-hidden className="inline-block h-[2px] w-5 rounded" style={{ background: DRIVE }} />Drive</li>
-          <li className="flex items-center gap-2"><span aria-hidden className="inline-block h-[2px] w-5 rounded" style={{ background: PEACE }} />Peace</li>
+        <h2 id="gp-trend" className="font-serif text-xl">Drive, Peace and Voice, by week</h2>
+        <p className="mt-1 text-[15px] text-muted">Weekly averages, last 12 weeks. Growth shows up as Drive that holds while Peace rises. Voice is how you've been talking to yourself.</p>
+        <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm" aria-label="Legend">
+          {KEYS.map((k) => <li key={k} className="flex items-center gap-2"><span aria-hidden className="inline-block h-[2px] w-5 rounded" style={{ background: COLOR[k] }} />{NAME[k]}</li>)}
         </ul>
-        <svg viewBox={`0 0 ${W} ${H}`} className="mt-2 w-full" role="img" aria-label="Line chart of weekly average Drive and Peace on a 1 to 10 scale over the last 12 weeks. A table view follows.">
+        <svg viewBox={`0 0 ${W} ${H}`} className="mt-2 w-full" role="img" aria-label="Line chart of weekly average Drive, Peace and Voice on a 1 to 10 scale over the last 12 weeks.">
           {[1, 4, 7, 10].map((v) => (
             <g key={v}>
               <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="rgb(var(--line))" strokeWidth="1" />
@@ -81,17 +88,15 @@ export default function GrowthPeace({ checkins, entries, hasValues, today, only 
             </g>
           ))}
           <line x1={x(shownIdx)} x2={x(shownIdx)} y1={T} y2={H - B} stroke="rgb(var(--muted))" strokeOpacity="0.5" strokeDasharray="2 3" />
-          {(["drive", "peace"] as const).map((k) => (
+          {KEYS.map((k) => (
             <g key={k}>
-              <path d={path(k)} fill="none" stroke={k === "drive" ? DRIVE : PEACE} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+              <path d={path(k)} fill="none" stroke={COLOR[k]} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
               {weeks.map((w, i) => w[k] != null && (
-                <circle key={i} cx={x(i)} cy={y(w[k]!)} r={i === shownIdx ? 5 : 4} fill={k === "drive" ? DRIVE : PEACE} stroke="rgb(var(--paper))" strokeWidth="2" />
+                <circle key={i} cx={x(i)} cy={y(w[k]!)} r={i === shownIdx ? 5 : 4} fill={COLOR[k]} stroke="rgb(var(--paper))" strokeWidth="2" />
               ))}
-              {lastIdx(k) != null && (
-                <text x={x(lastIdx(k)!) + 9} y={y(weeks[lastIdx(k)!][k]!) + (k === "drive" ? -4 : 12)} fontSize="11" fill="rgb(var(--ink))">{k === "drive" ? "Drive" : "Peace"}</text>
-              )}
             </g>
           ))}
+          {labels.map((l) => <text key={l.k} x={x(l.i) + 9} y={l.y} fontSize="11" fill="rgb(var(--ink))">{NAME[l.k]}</text>)}
           <text x={L} y={H - 6} fontSize="10" fill="rgb(var(--muted))">{formatShort(weeks[0].start)}</text>
           <text x={W - R} y={H - 6} textAnchor="end" fontSize="10" fill="rgb(var(--muted))">This week</text>
           {weeks.map((w, i) => hit(i, `Week of ${formatShort(w.start)}`))}
@@ -99,7 +104,7 @@ export default function GrowthPeace({ checkins, entries, hasValues, today, only 
         <div className="mt-2 rounded-2xl border border-line bg-surface p-4" aria-live="polite">
           <p className="text-sm text-muted">Week of {formatShort(shown.start)}</p>
           <p className="mt-1 font-serif text-lg">
-            {shown.days ? <>Drive {f(shown.drive)} · Peace {f(shown.peace)} <span className="font-sans text-sm text-muted">({shown.days} {shown.days === 1 ? "day" : "days"})</span></> : "No check-ins that week. That's fine."}
+            {shown.days ? <>Drive {f(shown.drive)} · Peace {f(shown.peace)}{shown.voice != null && <> · Voice {f(shown.voice)}</>} <span className="font-sans text-sm text-muted">({shown.days} {shown.days === 1 ? "day" : "days"})</span></> : "No check-ins that week. That's fine."}
           </p>
           {shown.sails > 0 && <p className="text-[15px] text-muted">{shown.filled} of {shown.sails} Sails filled</p>}
         </div>
@@ -126,10 +131,10 @@ export default function GrowthPeace({ checkins, entries, hasValues, today, only 
         <details className="mt-2 text-[15px]">
           <summary className="min-h-[44px] cursor-pointer py-2 text-muted">As a table</summary>
           <table className="mt-2 w-full text-left text-sm tabular-nums">
-            <thead className="text-muted"><tr><th className="py-1 font-normal">Week of</th><th className="font-normal">Drive</th><th className="font-normal">Peace</th><th className="font-normal">Sails filled</th></tr></thead>
+            <thead className="text-muted"><tr><th className="py-1 font-normal">Week of</th><th className="font-normal">Drive</th><th className="font-normal">Peace</th><th className="font-normal">Voice</th><th className="font-normal">Sails filled</th></tr></thead>
             <tbody>
               {[...weeks].reverse().map((w) => (
-                <tr key={w.start} className="border-t border-line"><td className="py-1">{formatShort(w.start)}</td><td>{f(w.drive)}</td><td>{f(w.peace)}</td><td>{w.sails ? `${w.filled} of ${w.sails}` : "–"}</td></tr>
+                <tr key={w.start} className="border-t border-line"><td className="py-1">{formatShort(w.start)}</td><td>{f(w.drive)}</td><td>{f(w.peace)}</td><td>{f(w.voice)}</td><td>{w.sails ? `${w.filled} of ${w.sails}` : "–"}</td></tr>
               ))}
             </tbody>
           </table>

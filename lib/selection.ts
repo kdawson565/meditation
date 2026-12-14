@@ -1,5 +1,5 @@
 import type { Entry, PracticeId } from "./types";
-import { availablePractices } from "./practices";
+import { availablePractices, PRACTICES } from "./practices";
 import { daysBetween } from "./dates";
 import { quadrantOf } from "./quadrant";
 
@@ -7,6 +7,20 @@ export interface Suggestion {
   practice: PracticeId;
   reason: string;
 }
+
+/** Why each self-worth practice, in words about the practice. Never about the Voice score. */
+const WORTH_REASONS: Partial<Record<PracticeId, string>> = {
+  advocate_reply: "This one sorts what's true from what's loud.",
+  evidence_file: "Facts help more than pep talk. This one collects them.",
+  use_name: "Talking yourself through something by name gives you a little distance.",
+  self_friend: "This one keeps your standards and drops the self-attack.",
+  worth_not_won: "A record of something you're proud of, apart from any result.",
+  why_it_matters: "A few sentences on why one of your values is yours.",
+  promise: "One small promise to yourself, marked tonight.",
+  standards: "Keep the bar. Drop the condition.",
+  let_it_land: "Something kind someone said, kept instead of deflected.",
+  strengths: "One strength that showed up today, even in something small.",
+};
 
 /** Rule-based, transparent selection. (Phase 3 will let Claude weigh in; the reasons stay human-readable.) */
 export function suggestPractice(opts: {
@@ -23,15 +37,29 @@ export function suggestPractice(opts: {
   /** the latest Sail didn't land */
   setback?: boolean;
   hasValues?: boolean;
+  /** the support note showed today: no practice that faces the inner critic for the rest of the day */
+  supportDay?: boolean;
 }): Suggestion {
   const { drive, peace, today, entries, mid } = opts;
-  const pool = availablePractices({ countedDays: !!opts.countedDays, hasEnough: !!opts.hasEnough, hasValues: !!opts.hasValues });
+  const pool = availablePractices({ countedDays: !!opts.countedDays, hasEnough: !!opts.hasEnough, hasValues: !!opts.hasValues }).filter((p) => !(opts.supportDay && PRACTICES[p].criticFacing));
   const q = quadrantOf(drive, peace, mid);
 
   const lastUsed = (p: PracticeId) => {
     const hit = entries.filter((e) => e.practice === p && !e.deletedAt).sort((a, b) => (a.localDate < b.localDate ? 1 : -1))[0];
     return hit ? daysBetween(hit.localDate, today) : 999;
   };
+
+  // Voice at 4 or lower: the self-worth practices come first, ahead of anything due. The reasons describe the practice,
+  // never the score. After a Sail that didn't land, "Why it matters" goes back to a value.
+  if (opts.voice != null && opts.voice <= 4) {
+    if (opts.setback && pool.includes("why_it_matters") && lastUsed("why_it_matters") >= 3)
+      return { practice: "why_it_matters", reason: "Your last Sail didn't land. This one goes back to why one of your values is yours." };
+    const worth = pool
+      .filter((p) => PRACTICES[p].worth && WORTH_REASONS[p])
+      .map((p) => ({ p, gap: lastUsed(p) }))
+      .sort((a, b) => b.gap - a.gap);
+    if (worth.length) return { practice: worth[0].p, reason: WORTH_REASONS[worth[0].p]! };
+  }
 
   // A Sail that didn't land: the result moved, the value didn't.
   if (opts.setback && pool.includes("values_not_outcomes") && lastUsed("values_not_outcomes") >= 3)
@@ -45,20 +73,6 @@ export function suggestPractice(opts: {
     return { practice: "enough_line", reason: "It's been a couple of weeks since you looked at your Enough Line. Worth a check, hungry or not." };
   if (pool.includes("counted_days") && lastUsed("counted_days") >= 10 && peace >= 5)
     return { practice: "counted_days", reason: "You asked for these now and then. A gentle one, if the day has room." };
-
-  // A harsh inner voice comes first: it drags on both Peace and Drive.
-  if (opts.voice != null && opts.voice <= 4) {
-    const voiceRanked = ([
-      ["advocate_reply", "Your inner voice has been hard on you. This one answers it, honestly and from your side."],
-      ["evidence_file", "When the critic is loud, facts help more than pep talk. This one collects them."],
-      ["use_name", "A rough stretch for your inner voice. Talking yourself through it by name tends to steady things."],
-      ["self_friend", "Low Voice today. This one keeps your standards and drops the self-attack."],
-    ] as [PracticeId, string][])
-      .filter(([p]) => pool.includes(p))
-      .map(([p, reason]) => ({ p, reason, gap: lastUsed(p) }))
-      .sort((a, b) => b.gap - a.gap);
-    if (voiceRanked.length) return { practice: voiceRanked[0].p, reason: voiceRanked[0].reason };
-  }
 
   // A gentle offer, never a verdict on the goal: two or more Sails lately that didn't connect to a value.
   if (pool.includes("whose_hunger") && (opts.unsureSails ?? 0) >= 2 && lastUsed("whose_hunger") >= 10)
@@ -78,12 +92,15 @@ export function suggestPractice(opts: {
       ["mental_subtraction", "Drive is outrunning Peace today. Subtracting something is the quickest way to feel what you already have."],
       ["past_self", "Drive is outrunning Peace today. Looking back at what you once hoped for can steady things."],
       ["held_value", "Drive is outrunning Peace today. Remembering what holding a value has already bought you can steady things."],
+      ["standards", "Drive is outrunning Peace today. Worth checking whether a high standard has quietly become a condition."],
     ],
     fog: [
       ["past_self", "Low on both today. This one is gentle and asks very little."],
       ["win_thank", "Low on both today. Naming one small thing that went right, and who helped, is enough."],
       ["one_move", "Low on both today. One small, real step is enough to get things moving."],
       ["easier_self", "Low on both today. A gentle one: what made it a little easier to be yourself."],
+      ["worth_not_won", "Low on both today. A gentle one: something you're proud of that no result decides."],
+      ["let_it_land", "Low on both today. A gentle one: something kind someone said to you."],
     ],
     harbor: [
       ["one_move", "Settled, but Drive is low. A good moment to pick one real step and take it."],
@@ -92,6 +109,7 @@ export function suggestPractice(opts: {
       ["win_thank", "Peace is high. A good moment to name a recent win and what's underneath it."],
       ["invisible_chain", "Peace is high. A good moment to trace the people behind something ordinary."],
       ["lived_value", "Peace is high. A good moment to notice someone who lived one of your values in front of you."],
+      ["strengths", "Peace is high. A good moment to notice a strength that showed up today."],
     ],
     ballast: [
       ["win_thank", "Settled and hungry. A good day to credit what's carrying you."],
@@ -100,6 +118,7 @@ export function suggestPractice(opts: {
       ["future_pull", "Settled and hungry. A good day to aim at something worth attempting."],
       ["lived_value", "Settled and hungry. A good day to notice who showed you one of your values."],
       ["held_value", "Settled and hungry. A good day to count what holding to a value has given you."],
+      ["promise", "Settled and hungry. A good day to make one small promise to yourself and keep it."],
     ],
   };
 

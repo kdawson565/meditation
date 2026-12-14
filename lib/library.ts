@@ -9,6 +9,8 @@ export interface Card {
   status: "draft" | "published";
   values: string[];
   quadrants: Quadrant[];
+  /** "worth": a self-worth card, favored when Voice is 4 or lower */
+  themes: "worth"[];
   influences: string[];
   reflection_question: string;
   linked_practice_id: PracticeId;
@@ -27,6 +29,9 @@ export const THEMES: Record<Quadrant, { name: string; line: string }> = {
   harbor: { name: "When it's calm", line: "Settled, a little still" },
   ballast: { name: "On Ballast days", line: "Settled and hungry" },
 };
+
+/** The fifth theme: self-worth. Not a quadrant; any kind of day can need it. */
+export const WORTH_THEME = { name: "Your worth isn't on the scoreboard.", line: "A ship's worth isn't its last voyage. It's how it's built." };
 
 /** Every value that has at least one card, in order of first appearance. */
 export const CARD_VALUES = [...new Set(CARDS.flatMap((c) => c.values))];
@@ -54,10 +59,13 @@ export interface RetrievalInput {
   recentlyShown?: string[];
   /** keeps the order stable for a day (pass the date) */
   seed: string;
+  /** today's Voice dial: at 4 or lower, worth cards are favored (+2) */
+  voice?: number;
 }
 
 /**
- * Simple tag scoring. Floor value +3, another core value +1, quadrant +2, a recently used linked practice +1,
+ * Simple tag scoring. Floor value +3, another core value +1, quadrant +2, a worth card on a Voice day of 4 or lower +2,
+ * a recently used linked practice +1,
  * each query word that appears in the card +1 (up to 3), shown in the last week −1.
  * Ties go to a card matching today's value, then a daily hash.
  */
@@ -68,6 +76,7 @@ export function scoreCard(c: Card, x: RetrievalInput) {
   if (x.otherValues?.some((v) => v !== x.value && has(v))) s += 1;
   if (x.quadrant && c.quadrants.includes(x.quadrant)) s += 2;
   if (x.recentPractices?.includes(c.linked_practice_id)) s += 1;
+  if (x.voice != null && x.voice <= 4 && c.themes?.includes("worth")) s += 2;
   if (x.query) {
     const q = words(x.query);
     const cw = words(`${c.title} ${c.body} ${c.reflection_question} ${c.values.join(" ")}`);
